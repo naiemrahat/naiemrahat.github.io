@@ -1129,7 +1129,12 @@ document.addEventListener('change',e=>{
   if(e.target.id!=='file-restore'||!e.target.files[0])return;
   const fr=new FileReader();fr.onload=()=>{try{applyBackup(JSON.parse(fr.result))}catch(_){toast('ফাইলটা পড়া যায়নি। সঠিক ব্যাকআপ ফাইল বেছে নিন।')}};fr.readAsText(e.target.files[0]);e.target.value='';
 });
-if(STANDALONE&&'serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if(STANDALONE&&'serviceWorker' in navigator){
+  /* always look for a newer version when the app is opened or brought back; reload once when it arrives */
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{}));
+  let hadCtl=!!navigator.serviceWorker.controller,reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl&&!reloaded&&!$('#overlay')){reloaded=true;location.reload()}hadCtl=true});
+}
 /* auto backup: while signed in to Google, every change goes to Drive a few seconds later */
 let autoT=null;
 function markDirty(){lsSet(ak('hk-dirty'),'1');if(!getClientId()||(ACC&&ACC.local)||!gToken||Date.now()>gExp-60000)return;clearTimeout(autoT);autoT=setTimeout(()=>driveBackup(true).then(()=>{if(S.tab==='more')render()}),4000)}

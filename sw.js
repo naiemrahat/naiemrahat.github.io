@@ -1,5 +1,5 @@
-// আমার হিসাব খাতা — অফলাইন সাপোর্ট (Version 1, cache v2)
-const CACHE = 'hisab-khata-v2';
+// আমার হিসাব খাতা — অফলাইন সাপোর্ট (Version 1, cache v3)
+const CACHE = 'hisab-khata-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './config.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/favicon-32.png'];
 
@@ -21,8 +21,8 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== location.origin) return; // Google লগইন/Drive সরাসরি নেটওয়ার্কে
-  // নিজের ফাইল: আগে নেটওয়ার্ক (যাতে আপডেট সাথে সাথে আসে), না পেলে ক্যাশ
-  e.respondWith(fetch(req).then(res => {
+  // নিজের ফাইল: আগে নেটওয়ার্ক (ব্রাউজারের ১০ মিনিটের পুরনো কপি এড়িয়ে), না পেলে ক্যাশ
+  e.respondWith(fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' }).then(res => {
     const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res;
   }).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html'))));
 });
