@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.naiem.hisab",
+    "sha256_cert_fingerprints": ["01:E6:B7:42:D7:8D:A3:6C:03:A3:D4:94:D4:D5:1A:5F:5A:C3:B2:FB:23:E0:9A:E7:D7:3B:93:61:40:28:3F:57"]
+  }
+}]

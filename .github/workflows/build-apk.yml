@@ -1,0 +1,35 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      # Retry once if a download server is briefly busy (HTTP 429)
+      - run: chmod +x gradlew && (./gradlew assembleDebug --stacktrace || (sleep 60 && ./gradlew assembleDebug --stacktrace))
+      - run: cp app/build/outputs/apk/debug/app-debug.apk ../HisabKhata.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HisabKhata-apk
+          path: HisabKhata.apk
+      # Phone-friendly download link that never changes:
+      # https://github.com/naiemrahat/naiemrahat.github.io/releases/latest/download/HisabKhata.apk
+      - name: Publish release
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk -y --cleanup-tag || true
+          gh release create apk HisabKhata.apk --title "আমার হিসাব খাতা (version 1.${{ github.run_number }})" --notes "HisabKhata.apk নামিয়ে Android ফোনে ইনস্টল করুন। নতুন APK পুরনোটার ওপরেই বসে, হিসাব মোছে না। Created by NAIEM." --latest

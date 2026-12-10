@@ -1,0 +1,1163 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b5d45">
+<meta name="description" content="দৈনিক, মাসিক ও বার্ষিক আয়-ব্যয় এবং পাওনা-দেনার হিসাব খাতা। Created by NAIEM.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="config.js"></script>
+<title>আমার হিসাব খাতা</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700&family=Hind+Siliguri:wght@400;500;600&display=swap">
+<style>
+/* Layout: a ledger app — sticky top bar with tabs, a period strip, summary row, chart + category panels, grouped entry list; one column on phones. */
+:root{
+  --bg:#f2f5f3; --surface:#ffffff; --sunk:#e8eeea; --ink:#13241d; --muted:#5a6d64; --line:#d8e2dc;
+  --brand:#0b5d45; --brand-ink:#ffffff; --gold:#c98a12; --in:#1d8457; --out:#c4513a; --warn:#b7791f;
+  --in-soft:#e2f2ea; --out-soft:#f8e6e1; --gold-soft:#f8eed8;
+  --f-display:"Baloo Da 2","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;
+  --f-body:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1612; --surface:#14201b; --sunk:#1a2822; --ink:#e4eee9; --muted:#93a69c; --line:#26362f;
+  --brand:#3fb48a; --brand-ink:#08140f; --gold:#efb646; --in:#4fc38d; --out:#ee7d64; --warn:#e6a94a;
+  --in-soft:#173a2b; --out-soft:#3d2019; --gold-soft:#3a2e14; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0d1612; --surface:#14201b; --sunk:#1a2822; --ink:#e4eee9; --muted:#93a69c; --line:#26362f;
+  --brand:#3fb48a; --brand-ink:#08140f; --gold:#efb646; --in:#4fc38d; --out:#ee7d64; --warn:#e6a94a;
+  --in-soft:#173a2b; --out-soft:#3d2019; --gold-soft:#3a2e14; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+img{max-width:100%}
+.brand img{width:32px;height:32px;border-radius:8px;display:block}
+.foot{text-align:center;color:var(--muted);font-size:.82rem;padding-top:8px}
+.foot b{color:var(--ink);letter-spacing:.06em}
+.more{display:grid;gap:16px}
+.more p{margin:0 0 10px;color:var(--muted);font-size:.92rem}
+.more .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.more input[type=text]{flex:1 1 240px;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:8px 10px}
+.about{display:flex;gap:14px;align-items:center}
+.about img{width:64px;height:64px;border-radius:16px;flex:none}
+.about .t{font-family:var(--f-display);font-size:1.25rem;font-weight:700;line-height:1.2}
+.about .v{color:var(--muted);font-size:.9rem}
+.status{font-size:.85rem;color:var(--muted);margin-top:8px}
+.pnav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.pnav .btn{min-height:44px}
+.pnav.bottom{margin-top:4px}
+#p-list{scroll-margin-top:96px}
+.acct{border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.16);color:inherit;border-radius:999px;padding:4px 12px 4px 4px;display:flex;align-items:center;gap:7px;font-weight:600;font-size:.88rem;max-width:190px;min-height:36px}
+.acct span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av{width:28px;height:28px;border-radius:50%;background:var(--gold);color:#13241d;display:grid;place-items:center;font-weight:700;flex:none;font-size:.9rem}
+.login{max-width:460px;margin:5vh auto 0;text-align:center;display:grid;gap:14px;padding:26px 22px}
+.login img{width:84px;height:84px;margin:0 auto;border-radius:20px}
+.login h1{font-family:var(--f-display);margin:0;font-size:1.7rem;line-height:1.15}
+.login p{margin:0;color:var(--muted)}
+.login .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.login input{flex:1 1 220px;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:10px;font-size:16px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 18px;font-size:1.05rem;width:100%}
+.alist{display:grid;gap:8px}
+.arow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);text-align:left;width:100%;color:inherit;min-height:52px}
+.arow.on{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.arow .who{flex:1;min-width:0}.arow .who b{display:block}.arow .who small{color:var(--muted);overflow-wrap:anywhere}
+.stats.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:560px){.stats.three{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.stats.three .hero{grid-column:1/-1}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--brand)}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--brand);color:var(--brand-ink)}
+.top-in{max-width:1080px;margin:0 auto;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-family:var(--f-display);font-weight:700;font-size:1.35rem;letter-spacing:.01em;display:flex;align-items:center;gap:8px;margin-right:auto}
+.brand i{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--gold);color:#1a1205;font-style:normal;font-size:1.05rem}
+.tabs{display:flex;gap:4px;background:rgba(0,0,0,.14);padding:3px;border-radius:10px}
+.tabs button{border:0;background:transparent;color:inherit;padding:6px 12px;border-radius:8px;font-weight:500;opacity:.85}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);opacity:1}
+
+main{max-width:1080px;margin:0 auto;padding-block:18px 110px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+.note{background:var(--gold-soft);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:.92rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.note button{margin-left:auto}
+
+.period{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--sunk);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:5px 12px;border-radius:8px;color:var(--muted);font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.nav{display:flex;align-items:center;gap:6px;margin-left:auto}
+.nav h2{font-family:var(--f-display);font-size:1.2rem;font-weight:600;margin:0;min-width:9ch;text-align:center}
+.iconbtn{border:1px solid var(--line);background:var(--surface);width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:1.1rem;line-height:1}
+.linkbtn{border:0;background:none;color:var(--brand);font-weight:600;padding:4px 6px}
+
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;min-width:0}
+.stat .lbl{font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.stat .lbl::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--dot,var(--muted))}
+.stat .val{font-family:var(--f-display);font-weight:700;font-size:1.5rem;line-height:1.25;margin-top:2px;overflow-wrap:anywhere}
+.stat .sub{font-size:.8rem;color:var(--muted)}
+.stat.hero{background:var(--brand);color:var(--brand-ink);border-color:transparent}
+.stat.hero .lbl,.stat.hero .sub{color:inherit;opacity:.8}
+.meter{height:6px;border-radius:4px;background:var(--sunk);overflow:hidden;margin-top:8px;display:flex}
+.meter span{display:block;height:100%}
+
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;min-width:0}
+.card h3{font-family:var(--f-display);font-size:1.05rem;font-weight:600;margin:0 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h3 small{font-family:var(--f-body);font-weight:400;color:var(--muted);font-size:.8rem}
+.legend{display:flex;gap:12px;font-size:.8rem;color:var(--muted);margin-left:auto}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.chart{width:100%;height:auto;display:block}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .tx{fill:var(--muted);font-size:11px;font-family:var(--f-body)}
+.chart .bi{fill:var(--in)} .chart .bo{fill:var(--out)}
+.chart .cur{fill:var(--gold-soft)}
+.empty-chart{color:var(--muted);font-size:.9rem;padding:30px 0;text-align:center}
+
+.cats{display:grid;gap:9px}
+.cat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:.9rem}
+.cat .bar{grid-column:1/-1;height:7px;background:var(--sunk);border-radius:4px;overflow:hidden}
+.cat .bar span{display:block;height:100%;background:var(--out);border-radius:4px}
+.cat.inc .bar span{background:var(--in)}
+.cat .amt{color:var(--muted)}
+.subtabs{display:flex;gap:4px;margin-left:auto}
+.subtabs button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:1px 10px;font-size:.8rem;color:var(--muted)}
+.subtabs button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.toolbar input{flex:1 1 180px;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:6px 10px}
+.day{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.day:first-child{border-top:0;margin-top:0}
+.dayhead{display:flex;justify-content:space-between;gap:10px;font-size:.82rem;color:var(--muted);margin-bottom:2px;flex-wrap:wrap}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:7px 6px;border-radius:9px;border:0;background:none;width:100%;text-align:left}
+.row:hover{background:var(--sunk)}
+.chip{font-size:.75rem;padding:1px 8px;border-radius:999px;background:var(--out-soft);color:var(--out);white-space:nowrap;font-weight:500}
+.chip.in{background:var(--in-soft);color:var(--in)}
+.chip.gold{background:var(--gold-soft);color:var(--warn)}
+.row .desc{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .desc small{color:var(--muted)}
+.row .amt{font-weight:600;font-family:var(--f-display);font-size:1.02rem}
+.amt.in{color:var(--in)} .amt.out{color:var(--out)}
+.sample-tag{font-size:.7rem;color:var(--warn);border:1px dashed var(--warn);border-radius:4px;padding:0 4px;margin-left:4px}
+
+.emptystate{text-align:center;padding:26px 12px;color:var(--muted)}
+.emptystate b{display:block;color:var(--ink);font-family:var(--f-display);font-size:1.15rem;margin-bottom:4px}
+.emptystate .acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;font-weight:600}
+.btn.pri{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.btn.danger{color:var(--out);border-color:var(--out)}
+.btn.danger.armed{background:var(--out);color:#fff}
+.btn.sm{padding:4px 10px;font-size:.85rem;border-radius:8px}
+
+.fab{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;gap:8px}
+.fab button{border:0;border-radius:999px;padding:12px 18px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.fab .o{background:var(--out);color:#fff} .fab .i{background:var(--in);color:#fff} .fab .d{background:var(--gold);color:#1a1205}
+
+.bal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 10px}
+.bal>div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:0;display:grid;gap:1px}
+.bal .lbl{font-size:.8rem;color:var(--muted)}
+.bal b{font-family:var(--f-display);font-size:1.25rem;line-height:1.3;overflow-wrap:anywhere}
+.bal .st{font-size:.8rem;font-weight:600}
+.bal .res.in{background:var(--in-soft);border-color:var(--in);color:var(--in)}
+.bal .res.out{background:var(--out-soft);border-color:var(--out);color:var(--out)}
+.bal .res.eq{background:var(--gold-soft);border-color:var(--gold);color:var(--warn)}
+@media (max-width:520px){.bal{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bal .res{grid-column:1/-1}.bal b{font-size:1.1rem}}
+.catedit{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.cchip{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:2px 3px 2px 10px;font-size:.88rem}
+.cchip button{border:0;background:none;color:var(--muted);width:24px;height:24px;border-radius:50%;line-height:1}
+.cchip button:hover{background:var(--out-soft);color:var(--out)}
+#f-newcat{margin-top:6px}
+/* dues */
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 6px}
+.prow:hover{background:var(--sunk)}
+.prow .pn{min-width:0;display:grid}
+.prow .pn b{font-size:1.02rem;overflow-wrap:anywhere}
+.prow .pn small{color:var(--muted);font-size:.8rem}
+.prow .pn .sample-tag{justify-self:start;margin:2px 0}
+.prow .pb{font-family:var(--f-display);font-weight:700;font-size:1.05rem;text-align:right}
+.remrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.remrow:first-of-type{border-top:0}
+.remrow .rt{flex:1 1 220px;min-width:0}
+.remrow .rt small{color:var(--muted)}
+.remrow .ra{display:flex;gap:6px;flex-wrap:wrap}
+a.btn{text-decoration:none;color:inherit;display:inline-block}
+.phead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.pname{font-family:var(--f-display);font-size:1.5rem;margin:0;line-height:1.2;overflow-wrap:anywhere}
+.pbal{text-align:right;display:grid}
+.pbal .lbl{font-size:.82rem;color:var(--muted)}
+.pbal b{font-family:var(--f-display);font-size:1.7rem;line-height:1.2}
+.kbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.btn.k-in{border-color:var(--in);color:var(--in)} .btn.k-out{border-color:var(--out);color:var(--out)} .btn.k-gold{border-color:var(--gold);color:var(--warn)}
+.ledger-wrap{overflow-x:auto;margin:0 -4px}
+.ledger{width:100%;border-collapse:collapse;font-size:.9rem;min-width:620px}
+.ledger th{text-align:left;font-weight:500;color:var(--muted);font-size:.8rem;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ledger td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.ledger tr[data-edit-entry]{cursor:pointer}
+.ledger tbody tr:hover{background:var(--sunk)}
+.ledger .r{text-align:right}
+.nowrap{white-space:nowrap}
+.ledger-help,.sheet-help{font-size:.8rem;color:var(--muted);margin:8px 0 0}
+.kindgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.kindgrid label{border:1.5px solid var(--line);border-radius:10px;padding:7px 9px;cursor:pointer;display:grid;gap:0;--c:var(--ink);--soft:var(--sunk)}
+.kindgrid label.k-in{--c:var(--in);--soft:var(--in-soft)} .kindgrid label.k-out{--c:var(--out);--soft:var(--out-soft)} .kindgrid label.k-gold{--c:var(--warn);--soft:var(--gold-soft)}
+.kindgrid input{position:absolute;opacity:0;pointer-events:none}
+.kindgrid small{color:var(--muted);font-size:.75rem;line-height:1.3}
+.kindgrid label:has(input:checked){border-color:var(--c);background:var(--soft)}
+.kindgrid label:has(input:checked) b{color:var(--c)}
+.kindgrid label:has(input:focus-visible){outline:2px solid var(--gold)}
+.toast{display:flex;gap:12px;align-items:center}
+.toast button{border:0;background:var(--gold);color:#1a1205;border-radius:999px;padding:3px 12px;font-weight:600}
+@media (max-width:620px){
+  .ledger{min-width:0}.ledger thead{display:none}.ledger-wrap{margin:0}
+  .ledger tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 4px;border-bottom:1px solid var(--line)}
+  .ledger td{border:0;padding:0}
+  .ledger td:nth-child(1){grid-column:1;grid-row:1;color:var(--muted);font-size:.8rem}
+  .ledger td:nth-child(2){grid-column:1;grid-row:2;min-width:0}
+  .ledger td:nth-child(3){grid-column:1;grid-row:3;color:var(--muted);font-size:.8rem}
+  .ledger td:nth-child(3)::before{content:"মাধ্যম: "}
+  .ledger td:nth-child(4){grid-column:2;grid-row:1;font-weight:600}
+  .ledger td:nth-child(5){grid-column:2;grid-row:2;font-size:.85rem}
+  .ledger td:nth-child(6){grid-column:2;grid-row:3;font-size:.8rem;color:var(--warn);text-align:right}
+  .ledger td:nth-child(6)::before{content:"দেওয়ার কথা: "}
+  .ledger td.empty{display:none}
+}
+@media (max-width:520px){.prow{grid-template-columns:minmax(0,1fr) auto}.prow .chip{grid-column:1;justify-self:start;grid-row:2}.prow .pb{grid-row:1/3;grid-column:2}}
+.duegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.due{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:6px;background:var(--bg)}
+.due + .due{margin-top:8px}
+.due .h{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.due .who{font-weight:600;font-size:1.02rem;overflow-wrap:anywhere}
+.due .rem{font-family:var(--f-display);font-weight:700;font-size:1.2rem}
+.due .meta{font-size:.82rem;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.due .acts{display:flex;gap:6px;flex-wrap:wrap}
+.due.done{opacity:.7}
+.pay{display:flex;gap:6px;flex-wrap:wrap}
+.pay input{flex:1 1 110px;min-width:0;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--surface)}
+details summary{cursor:pointer;color:var(--muted);font-size:.9rem;margin-top:10px}
+
+/* sheet */
+.overlay{position:fixed;inset:0;z-index:20;background:rgba(5,15,10,.45);display:grid;place-items:end center}
+@media (min-width:640px){.overlay{place-items:center}}
+.sheet{background:var(--surface);width:min(480px,100%);max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px max(18px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
+@media (min-width:640px){.sheet{border-radius:16px}}
+.sheet h3{margin:0;font-family:var(--f-display);font-size:1.25rem}
+.field{display:grid;gap:4px}
+.field label{font-size:.85rem;color:var(--muted)}
+.field input,.field select,.field textarea{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:9px 11px;width:100%}
+.field .big{font-family:var(--f-display);font-size:1.5rem;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.typeseg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.typeseg label{border:1.5px solid var(--line);border-radius:10px;padding:8px;text-align:center;cursor:pointer;font-weight:600}
+.typeseg input{position:absolute;opacity:0;pointer-events:none}
+.typeseg input:checked + span{color:var(--c)}
+.typeseg label:has(input:checked){border-color:var(--c);background:var(--soft)}
+.typeseg label:has(input:focus-visible){outline:2px solid var(--gold)}
+.sheet .acts{display:flex;gap:8px;flex-wrap:wrap}
+.sheet .acts .sp{margin-left:auto}
+.err{color:var(--out);font-size:.85rem;min-height:1em}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--surface);padding:8px 16px;border-radius:999px;z-index:30;font-size:.9rem;max-width:calc(100% - 32px)}
+
+@media (max-width:820px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2,.duegrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.nav{margin-left:0;width:100%;justify-content:space-between}.fab button{padding:11px 14px}.stat .val{font-size:1.3rem}.brand{font-size:1.2rem}}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(16px);opacity:.6}}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="brand"><img src="icons/icon-192.png" alt="">আমার হিসাব খাতা</div>
+  <div id="acct-slot"></div>
+  <nav class="tabs" role="tablist" aria-label="বিভাগ">
+    <button role="tab" id="tab-home" data-tab="home" aria-selected="true">সারসংক্ষেপ</button>
+    <button role="tab" id="tab-list" data-tab="list" aria-selected="false">লেনদেন</button>
+    <button role="tab" id="tab-dues" data-tab="dues" aria-selected="false">পাওনা-দেনা</button>
+    <button role="tab" id="tab-more" data-tab="more" aria-selected="false">ব্যাকআপ</button>
+  </nav>
+</div></header>
+
+<main id="app">
+  <div class="emptystate"><b>খাতা খোলা হচ্ছে…</b>আপনার হিসাব লোড হচ্ছে।</div>
+</main>
+
+<div class="fab" id="fab">
+  <button class="o" id="fab-out" type="button">− ব্যয়</button>
+  <button class="i" id="fab-in" type="button">+ আয়</button>
+</div>
+<div id="sheet-root"></div>
+<div id="toast-root"></div>
+
+<script>
+(function(){
+"use strict";
+const STANDALONE=true; /* build.py sets this to true for the phone app */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=new Intl.NumberFormat('bn-BD',{maximumFractionDigits:2});
+const nfi=new Intl.NumberFormat('bn-BD',{useGrouping:false});
+const money=n=>(n<0?'−':'')+'৳'+nf.format(Math.round(Math.abs(n)*100)/100);
+const bn=n=>nfi.format(n);
+const toNum=s=>{const t=String(s||'').replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[,\s৳]/g,'');const n=parseFloat(t);return isFinite(n)?n:NaN};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const a=String(s).split('-').map(Number);return new Date(a[0],a[1]-1,a[2])};
+const today=()=>ymd(new Date());
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fmtDate=(s,o)=>pd(s).toLocaleDateString('bn-BD',o||{day:'numeric',month:'short',year:'numeric'});
+const short=n=>{const a=Math.abs(n);if(a>=10000000)return bn(+(n/10000000).toFixed(1))+' কো';if(a>=100000)return bn(+(n/100000).toFixed(1))+' লা';if(a>=1000)return bn(+(n/1000).toFixed(1))+' হা';return bn(Math.round(n))};
+
+const CATS={
+  out:['খাবার','বাজার-সদাই','বাসা ভাড়া','যাতায়াত','বিদ্যুৎ-গ্যাস-পানি','মোবাইল-ইন্টারনেট','শিক্ষা','চিকিৎসা','কেনাকাটা','বিনোদন','পরিবার','দান-সদকা','ঋণের কিস্তি','অন্যান্য'],
+  in:['বেতন','ব্যবসা','ফ্রিল্যান্স','ভাড়া আয়','লাভ-মুনাফা','উপহার','অন্যান্য']
+};
+
+function getCats(ty){return (S.cats&&Array.isArray(S.cats[ty]))?S.cats[ty]:CATS[ty]}
+function cloneCats(){return {in:getCats('in').slice(),out:getCats('out').slice()}}
+async function saveCats(c){S.cats=c;if(backend){try{await backend.book.set({cats:c})}catch(e){writeErr(e)}}else{localSave();render()}}
+const S={cats:null,tab:'home',view:'month',anchor:new Date(),txs:[],dues:[],ftype:'all',q:'',catSide:'out',mode:'loading',note:'',readonly:false,loaded:false};
+let backend=null, downloads=null;
+
+/* ---------- storage ---------- */
+const LKEY='hisab-khata-v1';
+function localLoad(){S.txs=[];S.dues=[];S.cats=null;try{const o=JSON.parse(localStorage.getItem(ak(LKEY))||'null');if(o){S.txs=o.txs||[];S.dues=o.dues||[];S.cats=o.cats||null}}catch(e){}}
+function localSave(){try{localStorage.setItem(ak(LKEY),JSON.stringify({txs:S.txs,dues:S.dues,cats:S.cats}))}catch(e){}syncReminders();markDirty()}
+function upsert(arr,o){const i=arr.findIndex(x=>x.id===o.id);if(i>=0)arr[i]=o;else arr.push(o)}
+function writeErr(e){
+  const c=e&&e.code;
+  if(c==='invalid_argument'){S.readonly=true;toast('এই খাতায় লেখার অনুমতি আপনার নেই।')}
+  else if(c==='quota_exceeded'){toast('জায়গা ভরে গেছে। পুরনো কিছু এন্ট্রি মুছে আবার চেষ্টা করুন।')}
+  else toast('সংরক্ষণ হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।');
+  render();
+}
+async function put(kind,o){
+  if(backend){try{await backend[kind].doc(o.id).set(o)}catch(e){writeErr(e);return false}}
+  else{upsert(kind==='tx'?S.txs:S.dues,o);localSave();render()}
+  return true;
+}
+async function del(kind,id){
+  if(backend){try{await backend[kind].doc(id).delete()}catch(e){writeErr(e);return false}}
+  else{if(kind==='tx')S.txs=S.txs.filter(x=>x.id!==id);else S.dues=S.dues.filter(x=>x.id!==id);localSave();render()}
+  return true;
+}
+
+async function init(){
+  let db=null,id=null;
+  const cl=window.claude;
+  if(cl&&typeof cl.use==='function'){
+    try{
+      const r=await Promise.race([
+        (async()=>{const d=await cl.use('db');if(!d)return null;const u=await cl.use('user');const i=u?await u.id():null;return i?{d:d,i:i}:null})(),
+        new Promise(res=>setTimeout(()=>res(null),15000))
+      ]);
+      if(r){db=r.d;id=r.i}
+    }catch(e){}
+    cl.use('downloads').then(d=>{downloads=d;render()}).catch(()=>{});
+  }
+  if(db){
+    const book=db.doc('data/users/'+id+'/book');
+    backend={tx:book.collection('tx'),dues:book.collection('dues'),book:book};
+    book.onSnapshot(s=>{const d=s.exists?s.data():null;S.cats=d&&d.cats?d.cats:null;render()},()=>{});
+    S.mode='cloud';
+    let fresh=false;
+    const timer=setTimeout(()=>{if(!fresh){S.note='ডেটা এখনো পৌঁছায়নি। ইন্টারনেট সংযোগ দেখুন; যা দেখছেন তা পুরনো হতে পারে।';render()}},10000);
+    const ok=s=>{S.loaded=true;if(!s.metadata.fromCache&&!fresh){fresh=true;clearTimeout(timer);if(S.note.indexOf('পৌঁছায়নি')>=0)S.note=''}};
+    const fail=()=>{clearTimeout(timer);S.loaded=true;S.note='খাতার সাথে সংযোগ বিচ্ছিন্ন হয়েছে। পেজটি আবার খুলুন।';render()};
+    backend.tx.onSnapshot(s=>{S.txs=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));ok(s);render()},fail);
+    backend.dues.onSnapshot(s=>{S.dues=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));ok(s);render();if(!s.metadata.fromCache)migrateLegacy()},fail);
+  }else{
+    S.mode='local';S.loaded=true;
+    if(STANDALONE){const a=lsGet('hk-active');ACC=accList().find(x=>x.email===a)||null;if(!ACC)S.mode='login';else adoptLegacy()}
+    localLoad();migrateLegacy();
+    S.note='';
+    downloads={save:async r=>saveFile(r.filename,r.data)};
+    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  }
+  render();
+}
+
+/* ---------- period ---------- */
+function range(){
+  const a=S.anchor,y=a.getFullYear(),m=a.getMonth();
+  if(S.view==='day')return[ymd(a),ymd(a)];
+  if(S.view==='month')return[ymd(new Date(y,m,1)),ymd(new Date(y,m+1,0))];
+  return[y+'-01-01',y+'-12-31'];
+}
+function periodLabel(){
+  const a=S.anchor;
+  if(S.view==='day')return a.toLocaleDateString('bn-BD',{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+  if(S.view==='month')return a.toLocaleDateString('bn-BD',{month:'long',year:'numeric'});
+  return bn(a.getFullYear())+' সাল';
+}
+function shift(d){
+  const a=new Date(S.anchor);
+  if(S.view==='day')a.setDate(a.getDate()+d);
+  else if(S.view==='month'){a.setDate(1);a.setMonth(a.getMonth()+d)}
+  else a.setFullYear(a.getFullYear()+d);
+  S.anchor=a;render();
+}
+const inRange=(t,r)=>t.date>=r[0]&&t.date<=r[1];
+function sums(list){let i=0,o=0;for(const t of list){if(t.type==='in')i+=+t.amount||0;else o+=+t.amount||0}return{i,o}}
+
+/* ---------- render ---------- */
+function render(){
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===S.tab)));
+  const fab=$('#fab');
+  fab.innerHTML=(S.readonly||S.tab==='more')?'':(S.tab==='dues'
+    ?'<button class="d" id="fab-due" type="button">+ পাওনা/দেনা</button>'
+    :'<button class="o" id="fab-out" type="button">− ব্যয়</button><button class="i" id="fab-in" type="button">+ আয়</button>');
+  const slot=$('#acct-slot');if(slot)slot.innerHTML=(STANDALONE&&ACC&&S.mode!=='login')?'<button class="acct" data-acct="1" type="button" title="খাতা / Gmail বদলান"><span class="av">'+esc(accInitial(ACC))+'</span><span>'+esc(accName(ACC))+'</span></button>':'';
+  const tabs=document.querySelector('.tabs');if(tabs)tabs.hidden=S.mode==='login';
+  const app=$('#app');
+  if(S.mode==='login'){fab.innerHTML='';app.innerHTML=loginHTML();return}
+  if(!S.loaded){app.innerHTML='<div class="emptystate"><b>খাতা খোলা হচ্ছে…</b>আপনার হিসাব লোড হচ্ছে।</div>';return}
+  let h='';
+  if(S.note)h+='<div class="note"><span>'+esc(S.note)+'</span></div>';
+  if(S.conflict)h+='<div class="note"><span><b>এই ফোনের হিসাব আর Drive-এর হিসাব দুটোই বদলেছে।</b> কোনটা রাখবেন?</span><button class="btn sm pri" id="c-take-drive" type="button">Drive-এর হিসাব আনুন</button><button class="btn sm" id="c-keep-local" type="button">এই ফোনেরটা রাখুন</button></div>';
+  const hasSample=S.txs.some(t=>t.sample)||S.dues.some(d=>d.sample);
+  if(hasSample)h+='<div class="note"><span>এখানে কিছু <b>নমুনা এন্ট্রি</b> আছে, যাতে অ্যাপটি কেমন কাজ করে দেখতে পারেন। নিজের হিসাব শুরুর আগে মুছে ফেলুন।</span><button class="btn sm" id="clear-sample" type="button">নমুনা মুছুন</button></div>';
+  if(S.tab==='home'){const t=today(),rs=allReminders().filter(x=>x.e.dueDate<=t);if(rs.length)h+='<div class="note"><span><b>আজকের পাওনা-দেনা:</b> '+esc(remText(rs[0].p,rs[0].e))+(rs[0].e.dueDate<t?' (তারিখ পেরিয়েছে)':'')+(rs.length>1?' এবং আরও '+bn(rs.length-1)+'টি':'')+'</span><button class="btn sm" data-tab="dues" type="button">দেখুন</button></div>'}
+  if(S.tab!=='more'&&!S.conflict&&getClientId()&&!(ACC&&ACC.local)&&lsGet(ak('hk-dirty'))==='1'&&!hasSample&&Date.now()-(Date.parse(lsGet(ak('hk-last-drive'))||'')||0)>864e5)h+='<div class="note"><span>শেষ Google Drive ব্যাকআপের পর নতুন হিসাব যোগ হয়েছে।</span><button class="btn sm pri" id="drive-backup" type="button">এক চাপে ব্যাকআপ</button></div>';
+  else if(S.tab!=='more'&&(S.txs.length||S.dues.length)&&!hasSample&&(!getClientId()||(ACC&&ACC.local))){const lb=lastBackup();if(!lb||Date.now()-lb>7*864e5)h+='<div class="note"><span>'+(lb?'শেষ ব্যাকআপ নেওয়া হয়েছে '+bn(Math.floor((Date.now()-lb)/864e5))+' দিন আগে।':'এখনো কোনো ব্যাকআপ নেওয়া হয়নি।')+' '+(STANDALONE?'ফোন হারালে বা অ্যাপ মুছে গেলে হিসাব যাতে না হারায়, ব্যাকআপ নিয়ে রাখুন।':'হিসাব যাতে না হারায়, একটা ব্যাকআপ ফাইল নামিয়ে রাখুন।')+'</span><button class="btn sm" data-tab="'+(STANDALONE?'more':'list')+'" type="button">ব্যাকআপ নিন</button></div>'}
+  if(S.tab==='dues')h+=renderDues();
+  else if(S.tab==='more')h+=renderMore();
+  else h+=renderPeriodBar()+(S.tab==='home'?renderHome():renderList());
+  h+='<footer class="foot">Created by <b>NAIEM</b> · Version 1</footer>';
+  app.innerHTML=h;
+  if(S.tab==='more'&&getClientId())loadGsi().catch(()=>{});
+}
+
+function renderPeriodBar(){
+  const v=[['day','দিন'],['month','মাস'],['year','বছর']];
+  return '<div class="period"><div class="seg" role="group" aria-label="সময়কাল">'+v.map(x=>'<button type="button" data-view="'+x[0]+'" aria-pressed="'+(S.view===x[0])+'">'+x[1]+'</button>').join('')+'</div>'+
+    '<button class="linkbtn" id="go-today" type="button" title="আজকের দিনের হিসাবে চলে যান">আজকের হিসাব</button>'+
+    '<div class="nav"><button class="iconbtn" id="prev" type="button" aria-label="আগের">‹</button><h2>'+esc(periodLabel())+'</h2><button class="iconbtn" id="next" type="button" aria-label="পরের">›</button></div></div>';
+}
+
+function emptyBook(){
+  return '<div class="card"><div class="emptystate"><b>খাতা এখনো খালি</b>নিচের “+ আয়” বা “− ব্যয়” চেপে প্রথম এন্ট্রি দিন। আগে দেখে নিতে চাইলে নমুনা হিসাব লোড করুন।'+
+    (S.readonly?'':'<div class="acts"><button class="btn pri" id="first-out" type="button">প্রথম খরচ লিখুন</button><button class="btn" id="load-sample" type="button">নমুনা হিসাব দেখুন</button>'+(getClientId()?'<button class="btn" id="drive-restore-first" type="button">Drive থেকে আগের হিসাব আনুন</button>':'')+'</div>')+'</div></div>';
+}
+
+function renderHome(){
+  if(!S.txs.length&&!S.dues.length)return emptyBook();
+  const r=range(),list=S.txs.filter(t=>inRange(t,r)),s=sums(list),net=s.i-s.o;
+  const rate=s.i>0?Math.round(s.o/s.i*100):null;
+  const recv=dueTotals('get'),give=dueTotals('give');
+  const all=sums(S.txs);
+  const pLbl={day:'আজকের',month:'এই মাসের',year:'এই বছরের'}[S.view];
+  const tot=s.i+s.o;
+  let h='<section class="stats">'+
+    '<div class="stat hero"><div class="lbl">নিট (আয় − ব্যয়)</div><div class="val num">'+money(net)+'</div><div class="sub">'+(rate==null?(s.o?'এই সময়ে কোনো আয় নেই':'কোনো লেনদেন নেই'):('আয়ের '+bn(rate)+'% খরচ হয়েছে'))+'</div>'+
+      '<div class="meter" aria-hidden="true">'+(tot?'<span style="width:'+(s.i/tot*100)+'%;background:var(--gold)"></span><span style="width:'+(s.o/tot*100)+'%;background:rgba(255,255,255,.35)"></span>':'')+'</div></div>'+
+    '<div class="stat" style="--dot:var(--in)"><div class="lbl">মোট আয়</div><div class="val num amt in">'+money(s.i)+'</div><div class="sub">'+bn(list.filter(t=>t.type==='in').length)+'টি এন্ট্রি</div></div>'+
+    '<div class="stat" style="--dot:var(--out)"><div class="lbl">মোট ব্যয়</div><div class="val num amt out">'+money(s.o)+'</div><div class="sub">'+avgLine(s.o)+'</div></div>'+
+    '<div class="stat" style="--dot:var(--gold)"><div class="lbl">পাওনা / দেনা</div><div class="val num" style="font-size:1.15rem"><span class="amt in">'+money(recv)+'</span> <span style="color:var(--muted)">/</span> <span class="amt out">'+money(give)+'</span></div><div class="sub">সব মিলিয়ে হাতে আছে '+money(all.i-all.o)+'</div></div>'+
+  '</section>';
+  h+='<section class="grid2"><div class="card"><h3>'+chartTitle()+'<span class="legend"><span style="--c:var(--in)">আয়</span><span style="--c:var(--out)">ব্যয়</span></span></h3>'+chartSVG()+'</div>'+
+    '<div class="card"><h3>'+pLbl+' আয়-ব্যয়<span class="subtabs"><button type="button" data-cside="out" aria-pressed="'+(S.catSide==='out')+'">ব্যয়</button><button type="button" data-cside="in" aria-pressed="'+(S.catSide==='in')+'">আয়</button></span></h3>'+catsHTML(list)+'</div></section>';
+  h+='<section class="card"><h3>'+pLbl+' লেনদেন <small>'+bn(list.length)+'টি</small><button class="linkbtn" data-tab="list" type="button" style="margin-left:auto">সব দেখুন ›</button></h3>'+txListHTML(list.slice().sort(cmpTx).slice(0,8),true)+'</section>';
+  return h;
+}
+function avgLine(o){
+  if(S.view==='day')return 'আজকের খরচ';
+  const r=range(),t=today();let days;
+  if(t>=r[0]&&t<=r[1])days=Math.round((pd(t)-pd(r[0]))/864e5)+1;else days=Math.round((pd(r[1])-pd(r[0]))/864e5)+1;
+  return 'দৈনিক গড় '+money(o/Math.max(1,days));
+}
+function chartTitle(){return S.view==='day'?'শেষ ৭ দিনের চিত্র':S.view==='month'?'দিনভিত্তিক আয়-ব্যয়':'মাসভিত্তিক আয়-ব্যয়'}
+function buckets(){
+  const a=S.anchor,out=[];
+  if(S.view==='day'){for(let k=6;k>=0;k--){const d=new Date(a);d.setDate(d.getDate()-k);const s=ymd(d);out.push({lbl:d.toLocaleDateString('bn-BD',{weekday:'short'}),from:s,to:s,cur:k===0})}}
+  else if(S.view==='month'){const y=a.getFullYear(),m=a.getMonth(),n=new Date(y,m+1,0).getDate();for(let d=1;d<=n;d++){const s=ymd(new Date(y,m,d));out.push({lbl:bn(d),from:s,to:s,cur:s===today(),tick:d===1||d%5===0})}}
+  else{const y=a.getFullYear();for(let m=0;m<12;m++){out.push({lbl:new Date(y,m,1).toLocaleDateString('bn-BD',{month:'short'}),from:ymd(new Date(y,m,1)),to:ymd(new Date(y,m+1,0)),cur:y===new Date().getFullYear()&&m===new Date().getMonth()})}}
+  for(const b of out){const s=sums(S.txs.filter(t=>t.date>=b.from&&t.date<=b.to));b.i=s.i;b.o=s.o}
+  return out;
+}
+function niceMax(v){if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v)));for(const m of[1,2,2.5,5,10])if(m*p>=v)return m*p;return 10*p}
+function chartSVG(){
+  const B=buckets(),mx=Math.max(0,...B.map(b=>Math.max(b.i,b.o)));
+  if(mx===0)return '<div class="empty-chart">এই সময়ে কোনো আয়-ব্যয় নেই।</div>';
+  const W=640,H=230,L=46,R=8,T=10,Bt=24,iw=W-L-R,ih=H-T-Bt,top=niceMax(mx),n=B.length,slot=iw/n,bw=Math.max(2,Math.min(18,slot*0.36));
+  let g='';
+  for(let k=0;k<=4;k++){const v=top*k/4,y=T+ih-ih*k/4;g+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'"/><text class="tx" x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end">'+esc(short(v))+'</text>'}
+  B.forEach((b,k)=>{
+    const x=L+slot*k;
+    if(b.cur)g+='<rect class="cur" x="'+(x+1)+'" y="'+T+'" width="'+(slot-2)+'" height="'+ih+'" rx="4"/>';
+    const hi=ih*b.i/top,ho=ih*b.o/top,cx=x+slot/2;
+    const tt='<title>'+esc(b.lbl+' — আয় '+money(b.i)+', ব্যয় '+money(b.o))+'</title>';
+    if(b.i)g+='<rect class="bi" x="'+(cx-bw-0.5)+'" y="'+(T+ih-hi)+'" width="'+bw+'" height="'+hi+'" rx="2">'+tt+'</rect>';
+    if(b.o)g+='<rect class="bo" x="'+(cx+0.5)+'" y="'+(T+ih-ho)+'" width="'+bw+'" height="'+ho+'" rx="2">'+tt+'</rect>';
+    if(S.view!=='month'||b.tick)g+='<text class="tx" x="'+cx+'" y="'+(H-6)+'" text-anchor="middle">'+esc(b.lbl)+'</text>';
+  });
+  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(chartTitle())+'">'+g+'</svg>';
+}
+function catsHTML(list){
+  const side=S.catSide,m={};
+  for(const t of list)if(t.type===side)m[t.cat]=(m[t.cat]||0)+(+t.amount||0);
+  const rows=Object.entries(m).sort((a,b)=>b[1]-a[1]),tot=rows.reduce((s,r)=>s+r[1],0);
+  if(!rows.length)return '<div class="empty-chart">এই সময়ে কোনো '+(side==='out'?'ব্যয়':'আয়')+' নেই।</div>';
+  const top=rows[0][1];
+  return '<div class="cats">'+rows.map(r=>'<div class="cat'+(side==='in'?' inc':'')+'"><span>'+esc(r[0])+'</span><span class="amt num">'+money(r[1])+' · '+bn(Math.round(r[1]/tot*100))+'%</span><div class="bar"><span style="width:'+(r[1]/top*100)+'%"></span></div></div>').join('')+'</div>';
+}
+const cmpTx=(a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.createdAt||0)-(a.createdAt||0);
+function txListHTML(list,compact){
+  if(!list.length)return '<div class="emptystate" style="padding:14px">এই সময়ে কোনো লেনদেন নেই।</div>';
+  const groups={};for(const t of list)(groups[t.date]=groups[t.date]||[]).push(t);
+  return Object.keys(groups).sort().reverse().map(d=>{
+    const g=groups[d],s=sums(g);
+    return '<div class="day"><div class="dayhead"><span>'+esc(fmtDate(d,{weekday:'long',day:'numeric',month:'long'}))+'</span><span class="num">'+(s.i?'<span class="amt in">+'+money(s.i)+'</span> ':'')+(s.o?'<span class="amt out">−'+money(s.o)+'</span>':'')+'</span></div>'+
+      g.map(t=>'<button class="row" type="button" data-edit-tx="'+esc(t.id)+'"><span class="chip'+(t.type==='in'?' in':'')+'">'+esc(t.cat)+'</span><span class="desc">'+(t.note?esc(t.note):'<small>'+(t.type==='in'?'আয়':'খরচ')+'</small>')+(t.sample?'<span class="sample-tag">নমুনা</span>':'')+'</span><span class="amt num '+(t.type==='in'?'in':'out')+'">'+(t.type==='in'?'+':'−')+money(+t.amount)+'</span></button>').join('')+'</div>';
+  }).join('');
+}
+function balHTML(s,r){
+  const net=s.i-s.o,cum=sums(S.txs.filter(t=>t.date<=r[1])),cn=cum.i-cum.o;
+  const st=net>0?['জমা থাকলো','in']:net<0?['ঘাটতি হলো (আয়ের চেয়ে খরচ বেশি)','out']:['সমান সমান, কিছু জমেনি','eq'];
+  const pl={day:'আজ',month:'এই মাসে',year:'এই বছরে'}[S.view];
+  return '<div class="bal"><div><span class="lbl">'+pl+' আয়</span><b class="num amt in">+'+money(s.i)+'</b></div>'+
+    '<div><span class="lbl">'+pl+' ব্যয়</span><b class="num amt out">−'+money(s.o)+'</b></div>'+
+    '<div class="res '+st[1]+'"><span class="lbl">ব্যালেন্স (আয় − ব্যয়)</span><b class="num">'+(net>0?'+':'')+money(net)+'</b><span class="st">'+st[0]+'</span></div></div>'+
+    '<div class="dayhead" style="margin:0 0 6px"><span>শুরু থেকে এই সময়ের শেষ পর্যন্ত মোট ব্যালেন্স</span><b class="num amt '+(cn<0?'out':'in')+'">'+(cn>0?'+':'')+money(cn)+'</b></div>';
+}
+function renderList(){
+  const r=range();let list=S.txs.filter(t=>inRange(t,r));
+  const s=sums(list);
+  if(S.ftype!=='all')list=list.filter(t=>t.type===S.ftype);
+  const q=S.q.trim().toLowerCase();
+  if(q)list=list.filter(t=>(t.note||'').toLowerCase().includes(q)||(t.cat||'').toLowerCase().includes(q));
+  list.sort(cmpTx);
+  const f=[['all','সব'],['in','আয়'],['out','ব্যয়']];
+  return '<section class="card"><div class="toolbar"><div class="seg" role="group" aria-label="ধরন">'+f.map(x=>'<button type="button" data-ftype="'+x[0]+'" aria-pressed="'+(S.ftype===x[0])+'">'+x[1]+'</button>').join('')+'</div>'+
+    '<input id="q" type="search" placeholder="নোট বা খাত দিয়ে খুঁজুন" value="'+esc(S.q)+'">'+
+    (S.readonly?'':'<button class="btn sm" id="manage-cats" type="button">খাত সাজান</button>')+
+    (downloads?'<button class="btn sm" id="export" type="button">CSV ব্যাকআপ</button>':'')+'</div>'+
+    balHTML(s,r)+
+    '<div class="dayhead" style="margin:0 0 8px"><span>'+bn(list.length)+'টি এন্ট্রি দেখানো হচ্ছে</span></div>'+
+    txListHTML(list)+'</section>'+(STANDALONE?'':backupCardHTML());
+}
+
+/* ---------- dues: one ledger per person ---------- */
+const KINDS={
+  due_in:{lbl:'পাওনা যোগ',hint:'সে আমাকে দেবে',sign:1,cls:'in'},
+  due_out:{lbl:'দেনা যোগ',hint:'আমি তাকে দেব',sign:-1,cls:'out'},
+  got:{lbl:'টাকা পেলাম',hint:'সে শোধ করলো / আমাকে দিলো',sign:-1,cls:'gold'},
+  gave:{lbl:'টাকা দিলাম',hint:'আমি শোধ করলাম / তাকে দিলাম',sign:1,cls:'gold'}
+};
+const METHODS=['ক্যাশ','চেক','বিকাশ','নগদ','রকেট','ব্যাংক ট্রান্সফার','অন্যান্য'];
+const r2=n=>Math.round(n*100)/100;
+const pkey=n=>String(n||'').trim().replace(/\s+/g,' ').toLowerCase();
+const isEntry=d=>d&&d.v===2&&KINDS[d.kind];
+const cmpE=(a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.createdAt||0)-(b.createdAt||0);
+function people(){
+  const m=new Map();
+  for(const e of S.dues){if(!isEntry(e))continue;const k=pkey(e.person);if(!k)continue;let p=m.get(k);if(!p){p={key:k,name:String(e.person).trim().replace(/\s+/g,' '),list:[]};m.set(k,p)}p.list.push(e)}
+  for(const p of m.values()){
+    p.list.sort(cmpE);let b=0;p.rows=p.list.map(e=>{b=r2(b+KINDS[e.kind].sign*(+e.amount||0));return{e:e,bal:b}});
+    p.bal=b;p.last=p.list[p.list.length-1].date;p.open=openDues(p);p.next=p.open.length?p.open[0].dueDate:'';
+  }
+  return Array.from(m.values());
+}
+function openDues(p){return p.list.filter(e=>e.dueDate&&(e.kind==='due_in'?p.bal>0:e.kind==='due_out'?p.bal<0:false)).sort((a,b)=>a.dueDate<b.dueDate?-1:1)}
+function allReminders(){const out=[];for(const p of people())for(const e of p.open)out.push({p:p,e:e});return out.sort((a,b)=>a.e.dueDate<b.e.dueDate?-1:1)}
+function remAmt(p,e){return Math.min(+e.amount||0,Math.abs(p.bal))}
+function remText(p,e){const a=money(remAmt(p,e));const t=e.kind==='due_in'?p.name+'-এর কাছ থেকে '+a+' পাওয়ার কথা':p.name+'-কে '+a+' দেওয়ার কথা';return (e.method==='চেক'?'চেক পাস: ':'')+t}
+function dueChip(d){const t=today();if(d<t)return '<span class="chip">তারিখ পেরিয়েছে · '+esc(fmtDate(d))+'</span>';if(d===t)return '<span class="chip">আজ</span>';return '<span class="chip gold">'+esc(fmtDate(d))+'</span>'}
+function calUrl(p,e){
+  const d=e.dueDate.replace(/-/g,'');let tz='Asia/Dhaka';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz}catch(_){}
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(remText(p,e))+'&dates='+d+'T090000/'+d+'T093000&ctz='+encodeURIComponent(tz)+'&details='+encodeURIComponent((e.note?e.note+'\n':'')+'আমার হিসাব খাতা থেকে রিমাইন্ডার');
+}
+const calLink=(p,e)=>'<a class="btn sm" href="'+esc(calUrl(p,e))+'" target="_blank" rel="noopener">ক্যালেন্ডারে রিমাইন্ডার</a>';
+function dueTotals(dir){return people().reduce((s,p)=>s+(dir==='get'?(p.bal>0?p.bal:0):(p.bal<0?-p.bal:0)),0)}
+function balText(b){return b>0?'<span class="amt in">পাব '+money(b)+'</span>':b<0?'<span class="amt out">দেব '+money(-b)+'</span>':'<span style="color:var(--muted)">মিটে গেছে</span>'}
+
+/* old-format records (one card per loan) become ledger lines */
+function legacyToEntries(d){
+  const base=d.createdAt||Date.now(),out=[{id:d.id+'_0',v:2,person:d.person,kind:d.dir==='give'?'due_out':'due_in',amount:+d.amount||0,date:d.date||today(),dueDate:d.dueDate||'',method:'',note:d.note||'',createdAt:base}];
+  (d.payments||[]).forEach((p,i)=>out.push({id:d.id+'_p'+i,v:2,person:d.person,kind:d.dir==='give'?'gave':'got',amount:+p.amt||0,date:p.date||today(),dueDate:'',method:'',note:'',createdAt:base+i+1}));
+  if(d.sample)out.forEach(e=>e.sample=true);
+  return out;
+}
+let migrating=false;
+async function migrateLegacy(){
+  if(migrating||S.readonly)return;
+  const legacy=S.dues.filter(d=>!isEntry(d)&&d.dir);if(!legacy.length)return;
+  migrating=true;
+  for(const d of legacy){for(const e of legacyToEntries(d)){if(!(await put('dues',e))){migrating=false;return}}await del('dues',d.id)}
+  migrating=false;
+}
+
+function renderDues(){
+  if(S.person){const p=people().find(x=>x.key===S.person);if(p)return renderPerson(p);S.person=null}
+  const ps=people(),recv=dueTotals('get'),give=dueTotals('give');
+  const act=ps.filter(p=>p.bal!==0),done=ps.filter(p=>p.bal===0);
+  let h='<section class="stats three">'+
+    '<div class="stat" style="--dot:var(--in)"><div class="lbl">আমি পাব (পাওনা)</div><div class="val num amt in">'+money(recv)+'</div><div class="sub">'+bn(act.filter(p=>p.bal>0).length)+' জনের কাছে</div></div>'+
+    '<div class="stat" style="--dot:var(--out)"><div class="lbl">আমি দেব (দেনা)</div><div class="val num amt out">'+money(give)+'</div><div class="sub">'+bn(act.filter(p=>p.bal<0).length)+' জনকে</div></div>'+
+    '<div class="stat hero"><div class="lbl">নিট অবস্থান</div><div class="val num">'+money(recv-give)+'</div><div class="sub">'+(recv-give>=0?'সব মিটলে আপনার হাতে আসবে':'সব মিটাতে আপনার লাগবে')+'</div></div></section>';
+  if(!ps.length)return h+'<div class="card"><div class="emptystate"><b>কোনো পাওনা-দেনা নেই</b>কারো কাছে টাকা পেলে বা কাউকে দিতে হলে এখানে লিখুন। একই নামে যত এন্ট্রি দেবেন, সব ওই নামের খাতায় জমা হবে।'+(S.readonly?'':'<div class="acts"><button class="btn pri" id="first-due" type="button">প্রথম এন্ট্রি দিন</button>'+(S.txs.length?'':'<button class="btn" id="load-sample" type="button">নমুনা হিসাব দেখুন</button>')+'</div>')+'</div></div>';
+  const soon=ymd(new Date(Date.now()+7*864e5)),rem=allReminders().filter(x=>x.e.dueDate<=soon);
+  if(rem.length)h+='<section class="card"><h3>আজ ও সামনের ৭ দিন <small>যেদিন টাকা পাওয়ার বা দেওয়ার কথা</small></h3>'+rem.map(x=>
+    '<div class="remrow">'+dueChip(x.e.dueDate)+'<span class="rt">'+esc(remText(x.p,x.e))+(x.e.method&&x.e.method!=='চেক'?' <small>('+esc(x.e.method)+')</small>':'')+(x.e.note?'<small> · '+esc(x.e.note)+'</small>':'')+'</span><span class="ra"><button class="btn sm" type="button" data-person="'+esc(x.p.key)+'">খাতা খুলুন</button>'+calLink(x.p,x.e)+'</span></div>').join('')+'</section>';
+  const q=pkey(S.pq||'');
+  const f=l=>q?l.filter(p=>p.key.includes(q)):l;
+  const row=p=>'<button class="prow" type="button" data-person="'+esc(p.key)+'"><span class="pn"><b>'+esc(p.name)+'</b>'+(p.list.some(e=>e.sample)?'<span class="sample-tag">নমুনা</span>':'')+'<small>'+bn(p.list.length)+'টি লেনদেন · শেষ '+esc(fmtDate(p.last))+'</small></span>'+(p.next?dueChip(p.next):'<span></span>')+'<span class="pb num">'+balText(p.bal)+'</span></button>';
+  act.sort((a,b)=>(a.next||'9999')<(b.next||'9999')?-1:(a.next||'9999')>(b.next||'9999')?1:Math.abs(b.bal)-Math.abs(a.bal));
+  done.sort((a,b)=>a.last<b.last?1:-1);
+  h+='<section class="card" id="p-list"><h3>চলমান খাতা <small>'+bn(act.length)+' জন</small></h3><div class="toolbar"><input id="pq" type="search" placeholder="নাম দিয়ে খুঁজুন" value="'+esc(S.pq||'')+'"></div>'+
+    (f(act).length?f(act).map(row).join(''):'<div class="emptystate" style="padding:12px">'+(q?'এই নামে কেউ নেই।':'কারো সাথে কোনো বাকি নেই।')+'</div>')+
+    (done.length?'<details'+(q?' open':'')+'><summary>মিটে যাওয়া খাতা ('+bn(done.length)+' জন) · ইতিহাস দেখতে নামে চাপুন</summary><div style="margin-top:6px">'+f(done).map(row).join('')+'</div></details>':'')+'</section>';
+  return h;
+}
+function renderPerson(p){
+  const last=p.list[p.list.length-1];
+  const nav=id=>'<div class="pnav'+(id==='p-back2'?' bottom':'')+'"><button class="btn" type="button" id="'+id+'">‹ ফিরে যান: সবার খাতা</button>'+(downloads?'<button class="btn pri" type="button" id="p-export">'+(id==='p-back2'?'এই হিসাব ':'')+'Excel-এ নামান</button>':'')+'</div>';
+  let h=nav('p-back');
+  h+='<section class="card"><div class="phead"><div><h2 class="pname">'+esc(p.name)+'</h2><div class="sub" style="color:var(--muted);font-size:.85rem">'+bn(p.list.length)+'টি লেনদেন</div></div><div class="pbal num">'+
+    (p.bal>0?'<span class="lbl">আমি পাব</span><b class="amt in">'+money(p.bal)+'</b>':p.bal<0?'<span class="lbl">আমি দেব</span><b class="amt out">'+money(-p.bal)+'</b>':'<span class="lbl">হিসাব</span><b>মিটে গেছে</b>')+'</div></div>';
+  if(!S.readonly){
+    h+='<div class="kbtns">'+Object.keys(KINDS).map(k=>'<button class="btn sm k-'+KINDS[k].cls+'" type="button" data-add-kind="'+k+'">+ '+KINDS[k].lbl+'</button>').join('')+
+      (p.bal!==0?'<button class="btn sm" type="button" id="p-settle">পুরো হিসাব মিটে গেছে</button>':'')+'</div>';
+    if(p.bal===0&&last&&last.auto)h+='<div class="note" style="margin-top:10px"><span>শেষ লাইনে হিসাব মিটানো হয়েছে। ভুল করে চাপলে ফিরিয়ে আনুন, হিসাব আগের মতো চালু হবে।</span><button class="btn sm" type="button" data-undo="'+esc(last.id)+'">আগের অবস্থায় ফেরান</button></div>';
+  }
+  h+='</section>';
+  if(p.open.length)h+='<section class="card"><h3>যে তারিখগুলো সামনে</h3>'+p.open.map(e=>'<div class="remrow">'+dueChip(e.dueDate)+'<span class="rt">'+esc(remText(p,e))+(e.note?'<small> · '+esc(e.note)+'</small>':'')+'</span><span class="ra">'+calLink(p,e)+'</span></div>').join('')+'</section>';
+  h+='<section class="card"><h3>খাতা <small>পুরনো থেকে নতুন · লাইনে চাপলে বদলানো বা মোছা যায়</small></h3><div class="ledger-wrap"><table class="ledger"><thead><tr><th>তারিখ</th><th>বিবরণ</th><th>মাধ্যম</th><th class="r">পরিমাণ</th><th class="r">ব্যালেন্স</th><th>কবে দেওয়ার কথা</th></tr></thead><tbody>'+
+    p.rows.map(r=>{const e=r.e,k=KINDS[e.kind];return '<tr data-edit-entry="'+esc(e.id)+'" tabindex="0"><td class="num nowrap">'+esc(fmtDate(e.date))+'</td><td><span class="chip '+k.cls+'">'+k.lbl+'</span>'+(e.note?' '+esc(e.note):'')+(e.auto?' <small style="color:var(--muted)">(মিটানো)</small>':'')+(e.sample?'<span class="sample-tag">নমুনা</span>':'')+'</td><td class="nowrap'+(e.method?'':' empty')+'">'+esc(e.method||'—')+'</td><td class="r num nowrap">'+(k.sign>0?'+':'−')+money(+e.amount)+'</td><td class="r num nowrap">'+balText(r.bal)+'</td><td class="nowrap'+(e.dueDate&&(e.kind==='due_in'||e.kind==='due_out')?'':' empty')+'">'+(e.dueDate&&(e.kind==='due_in'||e.kind==='due_out')?esc(fmtDate(e.dueDate)):'—')+'</td></tr>'}).join('')+
+    '</tbody></table></div><p class="ledger-help">+ মানে আপনার পাওনা বাড়লো (বা দেনা কমলো), − মানে পাওনা কমলো (বা দেনা বাড়লো)।</p></section>';
+  h+=nav('p-back2');
+  return h;
+}
+async function settlePerson(p){
+  const e={id:uid('e'),v:2,person:p.name,kind:p.bal>0?'got':'gave',amount:Math.abs(p.bal),date:today(),dueDate:'',method:'',note:'পুরো হিসাব মিটানো হলো',auto:true,createdAt:Date.now()};
+  if(await put('dues',e))toast(p.name+'-এর হিসাব মিটে গেছে','আগের অবস্থায় ফেরান',async()=>{if(await del('dues',e.id))toast('আগের অবস্থায় ফিরিয়ে আনা হয়েছে')});
+}
+
+/* ---------- sheets ---------- */
+function closeSheet(){$('#sheet-root').innerHTML=''}
+function openSheet(html,onMount){
+  $('#sheet-root').innerHTML='<div class="overlay" id="overlay"><form class="sheet" id="sheet" novalidate>'+html+'</form></div>';
+  $('#overlay').addEventListener('click',e=>{if(e.target.id==='overlay')closeSheet()});
+  onMount&&onMount();
+  const f=$('#sheet').querySelector('.big,input:not([type=radio])');f&&f.focus();
+}
+function armDelete(btn,fn){
+  btn.addEventListener('click',()=>{if(btn.classList.contains('armed')){fn()}else{btn.classList.add('armed');btn.textContent='নিশ্চিত? আবার চাপুন';setTimeout(()=>{btn.classList.remove('armed');btn.textContent='মুছুন'},3500)}});
+}
+function txSheet(t,type){
+  const ed=!!t;t=t||{type:type||'out',amount:'',cat:'',date:S.view==='day'?ymd(S.anchor):today(),note:''};
+  const NEWOPT='<option value="__new">+ নতুন খাত যোগ করুন…</option>';
+  const opts=ty=>{const L=getCats(ty);return L.map(c=>'<option'+(c===t.cat?' selected':'')+'>'+esc(c)+'</option>').join('')+(t.cat&&L.indexOf(t.cat)<0&&t.type===ty?'<option selected>'+esc(t.cat)+'</option>':'')+NEWOPT};
+  openSheet('<h3>'+(ed?'এন্ট্রি বদলান':'নতুন এন্ট্রি')+'</h3>'+
+    '<div class="typeseg"><label style="--c:var(--out);--soft:var(--out-soft)"><input type="radio" name="ty" id="ty-out" value="out"'+(t.type==='out'?' checked':'')+'><span>ব্যয়</span></label><label style="--c:var(--in);--soft:var(--in-soft)"><input type="radio" name="ty" id="ty-in" value="in"'+(t.type==='in'?' checked':'')+'><span>আয়</span></label></div>'+
+    '<div class="field"><label for="f-amt">পরিমাণ (৳)</label><input id="f-amt" class="big num" inputmode="decimal" autocomplete="off" placeholder="০" value="'+esc(t.amount===''?'':t.amount)+'"></div>'+
+    '<div class="two"><div class="field"><label for="f-cat">খাত</label><select id="f-cat">'+opts(t.type)+'</select><input id="f-newcat" maxlength="30" placeholder="নতুন খাতের নাম" hidden></div><div class="field"><label for="f-date">তারিখ</label><input id="f-date" type="date" value="'+esc(t.date)+'"></div></div>'+
+    '<button class="linkbtn" type="button" id="f-manage" style="justify-self:start;padding:0">খাতের তালিকা সাজান ›</button>'+
+    '<div class="field"><label for="f-note">নোট (ঐচ্ছিক)</label><input id="f-note" maxlength="140" placeholder="যেমন: অফিসের পথে রিকশা" value="'+esc(t.note||'')+'"></div>'+
+    '<div class="err" id="f-err"></div>'+
+    '<div class="acts"><button class="btn pri" type="submit">সংরক্ষণ</button><button class="btn" type="button" id="f-cancel">বাতিল</button>'+(ed?'<button class="btn danger sp" type="button" id="f-del">মুছুন</button>':'')+'</div>',
+  ()=>{
+    const syncNew=()=>{const n=$('#f-cat').value==='__new';$('#f-newcat').hidden=!n;if(n)$('#f-newcat').focus()};
+    document.querySelectorAll('input[name=ty]').forEach(r=>r.addEventListener('change',()=>{const ty=r.value;$('#f-cat').innerHTML=getCats(ty).map(c=>'<option>'+esc(c)+'</option>').join('')+NEWOPT;syncNew()}));
+    $('#f-cat').addEventListener('change',syncNew);syncNew();
+    $('#f-manage').addEventListener('click',()=>catSheet(document.querySelector('input[name=ty]:checked').value));
+    $('#f-cancel').addEventListener('click',closeSheet);
+    if(ed)armDelete($('#f-del'),async()=>{closeSheet();if(await del('tx',t.id))toast('এন্ট্রি মুছে ফেলা হয়েছে')});
+    $('#sheet').addEventListener('submit',async e=>{
+      e.preventDefault();
+      const amt=toNum($('#f-amt').value),date=$('#f-date').value;
+      if(!(amt>0)){$('#f-err').textContent='সঠিক পরিমাণ লিখুন (০-এর বেশি)।';$('#f-amt').focus();return}
+      if(!date){$('#f-err').textContent='তারিখ দিন।';return}
+      const ty=document.querySelector('input[name=ty]:checked').value;let cat=$('#f-cat').value;
+      if(cat==='__new'){cat=$('#f-newcat').value.trim();if(!cat){$('#f-err').textContent='নতুন খাতের নাম লিখুন।';$('#f-newcat').focus();return}if(getCats(ty).indexOf(cat)<0){const c=cloneCats();c[ty].push(cat);saveCats(c)}}
+      const o=Object.assign({},t,{id:t.id||uid('t'),type:ty,amount:amt,cat:cat,date:date,note:$('#f-note').value.trim(),createdAt:t.createdAt||Date.now()});
+      delete o.sample;
+      closeSheet();
+      if(await put('tx',o))toast(ed?'বদল সংরক্ষিত হয়েছে':(o.type==='in'?'আয় যোগ হয়েছে':'খরচ যোগ হয়েছে'));
+    });
+  });
+}
+function catSheet(first){
+  const C=cloneCats(),other=first==='in'?'out':'in';
+  const sec=ty=>'<div class="field"><label>'+(ty==='in'?'আয়ের উৎস':'ব্যয়ের খাত')+'</label><div class="catedit" data-ct="'+ty+'"></div><div class="pay"><input id="nc-'+ty+'" maxlength="30" placeholder="'+(ty==='in'?'যেমন: টিউশনি':'যেমন: গাড়ির তেল')+'" aria-label="নতুন খাত"><button class="btn sm" type="button" data-addcat="'+ty+'">যোগ করুন</button></div></div>';
+  openSheet('<h3>খাতের তালিকা</h3><div style="color:var(--muted);font-size:.88rem">নিজের মতো খাত যোগ করুন, আর যেটা লাগে না সেটা ✕ চেপে সরিয়ে দিন। আগের এন্ট্রিগুলো যেমন আছে তেমনই থাকবে।</div>'+sec(first)+sec(other)+
+    '<div class="acts"><button class="btn pri" type="submit">সংরক্ষণ</button><button class="btn" type="button" id="c-cancel">বাতিল</button></div>',()=>{
+    const sheet=$('#sheet');
+    const draw=()=>sheet.querySelectorAll('.catedit').forEach(box=>{const ty=box.dataset.ct;box.innerHTML=C[ty].map((c,i)=>'<span class="cchip">'+esc(c)+'<button type="button" data-rmcat="'+ty+':'+i+'" aria-label="'+esc(c)+' সরান">✕</button></span>').join('')||'<span style="color:var(--muted);font-size:.85rem">কোনো খাত নেই</span>'});
+    draw();
+    sheet.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+      if(b.dataset.rmcat){const p=b.dataset.rmcat.split(':');C[p[0]].splice(+p[1],1);draw()}
+      if(b.dataset.addcat){const ty=b.dataset.addcat,inp=$('#nc-'+ty),v=inp.value.trim();if(!v)return;if(C[ty].indexOf(v)<0)C[ty].push(v);inp.value='';draw();inp.focus()}
+    });
+    ['in','out'].forEach(ty=>$('#nc-'+ty).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sheet.querySelector('[data-addcat="'+ty+'"]').click()}}));
+    $('#c-cancel').addEventListener('click',closeSheet);
+    sheet.addEventListener('submit',async e=>{e.preventDefault();['in','out'].forEach(ty=>{const v=$('#nc-'+ty).value.trim();if(v&&C[ty].indexOf(v)<0)C[ty].push(v);if(!C[ty].length)C[ty].push('অন্যান্য')});closeSheet();await saveCats(C);toast('খাতের তালিকা সংরক্ষিত হয়েছে')});
+  });
+}
+function entrySheet(e,preset){
+  const ed=!!e;preset=preset||{};
+  e=e||{kind:preset.kind||'due_in',person:preset.person||'',amount:'',date:today(),dueDate:'',method:'ক্যাশ',note:''};
+  const names=people().map(p=>p.name);
+  openSheet('<h3>'+(ed?'লেনদেন বদলান':'নতুন পাওনা-দেনা')+'</h3>'+
+    '<div class="field"><label for="e-person">কার সাথে (মানুষ বা প্রতিষ্ঠান)</label><input id="e-person" list="e-names" maxlength="60" autocomplete="off" placeholder="যেমন: রহিম, MCC" value="'+esc(e.person)+'"><datalist id="e-names">'+names.map(n=>'<option value="'+esc(n)+'"></option>').join('')+'</datalist><small id="e-match" style="color:var(--muted)"></small></div>'+
+    '<div class="kindgrid">'+Object.keys(KINDS).map(k=>'<label class="k-'+KINDS[k].cls+'"><input type="radio" name="ek" id="ek-'+k+'" value="'+k+'"'+(e.kind===k?' checked':'')+'><b>'+KINDS[k].lbl+'</b><small>'+KINDS[k].hint+'</small></label>').join('')+'</div>'+
+    '<div class="field"><label for="e-amt">পরিমাণ (৳)</label><input id="e-amt" class="big num" inputmode="decimal" autocomplete="off" placeholder="০" value="'+esc(e.amount)+'"></div>'+
+    '<div class="two"><div class="field"><label for="e-date">লেনদেনের তারিখ</label><input id="e-date" type="date" value="'+esc(e.date)+'"></div><div class="field" id="e-due-f"><label for="e-due">কবে দেওয়ার কথা (ঐচ্ছিক)</label><input id="e-due" type="date" value="'+esc(e.dueDate||'')+'"></div></div>'+
+    '<div class="two"><div class="field"><label for="e-method">কীভাবে (মাধ্যম)</label><select id="e-method">'+METHODS.concat(e.method&&METHODS.indexOf(e.method)<0?[e.method]:[]).map(m=>'<option'+(m===e.method?' selected':'')+'>'+esc(m)+'</option>').join('')+'</select></div><div class="field"><label for="e-note">নোট (ঐচ্ছিক)</label><input id="e-note" maxlength="140" placeholder="যেমন: চেক নং ১২৩৪৫৬" value="'+esc(e.note||'')+'"></div></div>'+
+    '<div class="err" id="e-err"></div>'+
+    '<p class="sheet-help">“সংরক্ষণ করুন” চাপলে লেনদেনটা এই নামের খাতায় উঠবে। “বাতিল” চাপলে কিছুই বদলাবে না, ফর্মটা শুধু বন্ধ হবে।</p>'+
+    '<div class="acts"><button class="btn pri" type="submit">সংরক্ষণ করুন</button><button class="btn" type="button" id="e-cancel">বাতিল</button>'+(ed?'<button class="btn danger sp" type="button" id="e-del">মুছুন</button>':'')+'</div>',
+  ()=>{
+    const syncKind=()=>{const k=document.querySelector('input[name=ek]:checked').value;$('#e-due-f').hidden=!(k==='due_in'||k==='due_out')};
+    document.querySelectorAll('input[name=ek]').forEach(r=>r.addEventListener('change',syncKind));syncKind();
+    const syncMatch=()=>{const k=pkey($('#e-person').value),p=k&&people().find(x=>x.key===k);$('#e-match').textContent=p?('“'+p.name+'”-এর খাতায় যোগ হবে · এখন '+(p.bal>0?'পাব '+money(p.bal):p.bal<0?'দেব '+money(-p.bal):'মিটে আছে')):(k?'নতুন খাতা খোলা হবে':'')};
+    $('#e-person').addEventListener('input',syncMatch);syncMatch();
+    $('#e-cancel').addEventListener('click',closeSheet);
+    if(ed)armDelete($('#e-del'),async()=>{closeSheet();if(await del('dues',e.id))toast('লাইনটা মুছে ফেলা হয়েছে')});
+    $('#sheet').addEventListener('submit',async ev=>{
+      ev.preventDefault();
+      let person=$('#e-person').value.trim().replace(/\s+/g,' ');const amt=toNum($('#e-amt').value);
+      if(!person){$('#e-err').textContent='কার সাথে লেনদেন, সেই নাম লিখুন।';$('#e-person').focus();return}
+      if(!(amt>0)){$('#e-err').textContent='সঠিক পরিমাণ লিখুন।';$('#e-amt').focus();return}
+      const ex=people().find(x=>x.key===pkey(person));if(ex)person=ex.name;
+      const k=document.querySelector('input[name=ek]:checked').value;
+      const o=Object.assign({},e,{id:e.id||uid('e'),v:2,person:person,kind:k,amount:amt,date:$('#e-date').value||today(),dueDate:(k==='due_in'||k==='due_out')?($('#e-due').value||''):'',method:$('#e-method').value,note:$('#e-note').value.trim(),createdAt:e.createdAt||Date.now()});
+      delete o.sample;delete o.auto;
+      closeSheet();
+      if(await put('dues',o)){S.person=pkey(person);S.tab='dues';render();toast(ed?'বদল সংরক্ষিত হয়েছে':person+'-এর খাতায় যোগ হয়েছে')}
+    });
+  });
+}
+/* ---------- sample ---------- */
+async function loadSample(){
+  const now=new Date(),out=[],y=now.getFullYear(),m=now.getMonth();
+  const add=(mo,day,type,amount,cat,note)=>{const d=new Date(y,m-mo,day);if(d>now)return;out.push({id:uid('t'),type,amount,cat,date:ymd(d),note,sample:true,createdAt:Date.now()})};
+  for(let mo=0;mo<3;mo++){
+    add(mo,1,'in',45000,'বেতন','মাসিক বেতন');add(mo,2,'out',15000,'বাসা ভাড়া','');add(mo,3,'out',4200,'বাজার-সদাই','মাসের বাজার');
+    add(mo,6,'out',1350,'বিদ্যুৎ-গ্যাস-পানি','বিদ্যুৎ বিল');add(mo,8,'out',599,'মোবাইল-ইন্টারনেট','ইন্টারনেট প্যাকেজ');
+    add(mo,10,'out',850,'খাবার','বন্ধুদের সাথে দুপুরের খাবার');add(mo,12,'in',8000,'ফ্রিল্যান্স','লোগো ডিজাইন');
+    add(mo,14,'out',2500,'চিকিৎসা','ডাক্তার ও ওষুধ');add(mo,16,'out',3000,'পরিবার','বাড়িতে পাঠানো');
+    for(let d=4;d<=28;d+=4)add(mo,d,'out',120+((d*37+mo*11)%5)*40,'যাতায়াত','রিকশা/বাস');
+    add(mo,20,'out',1800,'কেনাকাটা','শার্ট');add(mo,24,'out',2100,'বাজার-সদাই','');
+  }
+  const t=today(),dd=k=>{const d=new Date();d.setDate(d.getDate()+k);return ymd(d)};
+  const E=(person,kind,amount,date,dueDate,method,note)=>({id:uid('e'),v:2,person,kind,amount,date,dueDate:dueDate||'',method,note:note||'',sample:true,createdAt:Date.now()+Math.random()});
+  const dues=[
+    E('রাকিব','due_in',5000,dd(-20),dd(10),'ক্যাশ','জরুরি দরকারে ধার'),E('রাকিব','got',2000,dd(-5),'','বিকাশ',''),
+    E('MCC কোম্পানি','due_in',5000,dd(-6),dd(0),'চেক','চেক নং ৪৮২১৭৭'),E('MCC কোম্পানি','due_in',3000,dd(-1),dd(5),'ব্যাংক ট্রান্সফার','দ্বিতীয় বিল'),
+    E('করিম ভাই (দোকান)','due_out',2300,dd(-3),dd(12),'ক্যাশ','বাকিতে বাজার'),
+    E('সুমি আপা','due_in',1500,dd(-40),dd(-7),'ক্যাশ',''),E('সুমি আপা','got',1500,dd(-2),'','নগদ','')
+  ];
+  if(backend){
+    toast('নমুনা লোড হচ্ছে…');
+    for(const o of out){if(!(await put('tx',o)))return}
+    for(const o of dues){if(!(await put('dues',o)))return}
+  }else{S.txs=S.txs.concat(out);S.dues=S.dues.concat(dues);localSave();render()}
+  toast('নমুনা হিসাব দেখানো হচ্ছে');
+}
+async function clearSample(){
+  const tx=S.txs.filter(t=>t.sample),du=S.dues.filter(d=>d.sample);
+  if(backend){for(const t of tx)await del('tx',t.id);for(const d of du)await del('dues',d.id)}
+  else{S.txs=S.txs.filter(t=>!t.sample);S.dues=S.dues.filter(d=>!d.sample);localSave();render()}
+  toast('নমুনা মুছে ফেলা হয়েছে');
+}
+
+/* ---------- export ---------- */
+async function exportCSV(){
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  let csv='﻿ধরন,তারিখ,খাত,পরিমাণ,নোট\n'+S.txs.slice().sort((a,b)=>a.date<b.date?-1:1).map(t=>[t.type==='in'?'আয়':'ব্যয়',t.date,t.cat,t.amount,t.note].map(q).join(',')).join('\n');
+  csv+='\n\nনাম,তারিখ,ধরন,পরিমাণ,মাধ্যম,কবে দেওয়ার কথা,নোট,ব্যালেন্স\n'+people().map(p=>p.rows.map(r=>[p.name,r.e.date,KINDS[r.e.kind].lbl,(KINDS[r.e.kind].sign>0?'':'-')+r.e.amount,r.e.method,r.e.dueDate,r.e.note,r.bal].map(q).join(',')).join('\n')).join('\n');
+  try{await downloads.save({filename:'hisab-khata-'+today()+'.csv',data:new Blob([csv],{type:'text/csv'})})}catch(e){toast('ফাইল সংরক্ষণ হয়নি।')}
+}
+
+/* one person's ledger -> Excel (CSV) */
+async function exportPerson(p){
+  if(!downloads){toast('এখানে ফাইল নামানো যাচ্ছে না।');return}
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',line=a=>a.map(q).join(',');
+  const st=b=>b>0?'আমি পাব':b<0?'আমি দেব':'সমান';
+  let plus=0,minus=0;
+  const rows=p.rows.map((r,i)=>{const e=r.e,k=KINDS[e.kind],a=+e.amount||0;if(k.sign>0)plus+=a;else minus+=a;
+    return line([i+1,e.date,k.lbl,(e.note||'')+(e.auto?' (মিটানো)':''),e.method||'',k.sign>0?a:'',k.sign<0?a:'',Math.abs(r.bal),st(r.bal),(e.kind==='due_in'||e.kind==='due_out')?(e.dueDate||''):''])});
+  let csv='﻿'+line(['নাম',p.name])+'\n'+line(['এখনকার অবস্থা',st(p.bal),Math.abs(p.bal)])+'\n'+line(['মোট লেনদেন',p.list.length])+'\n'+line(['ফাইল তৈরি',today()])+'\n\n';
+  csv+=line(['ক্রম','তারিখ','ধরন','বিবরণ','মাধ্যম','পাওনা বাড়লো (+)','পাওনা কমলো (−)','ব্যালেন্স','অবস্থা','কবে দেওয়ার কথা'])+'\n'+rows.join('\n')+'\n';
+  csv+=line(['','','','মোট','',plus,minus,Math.abs(p.bal),st(p.bal),''])+'\n';
+  const safe=p.name.replace(/[^\p{L}\p{M}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'')||'hisab';
+  try{await downloads.save({filename:'hisab-'+safe+'-'+today()+'.csv',data:new Blob([csv],{type:'text/csv'})});toast(p.name+'-এর হিসাব Excel ফাইলে নামানো হয়েছে')}
+  catch(e){toast('ফাইল সংরক্ষণ হয়নি।')}
+}
+function backToList(fromPop){
+  if(STANDALONE&&!fromPop&&history.state&&history.state.hk==='person'){history.back();return}
+  S.person=null;S.tab='dues';render();
+  const el=document.getElementById('p-list');if(el)el.scrollIntoView({block:'start'});
+}
+window.addEventListener('popstate',()=>{if(S.person)backToList(true)});
+
+/* ---------- toast ---------- */
+let tt;function toast(m,al,af){const r=$('#toast-root');r.innerHTML='<div class="toast" role="status"><span>'+esc(m)+'</span>'+(al?'<button type="button" id="toast-act">'+esc(al)+'</button>':'')+'</div>';if(al)$('#toast-act').addEventListener('click',()=>{r.innerHTML='';af()});clearTimeout(tt);tt=setTimeout(()=>{r.innerHTML=''},al?9000:2600)}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tab){if(b.dataset.tab!==S.tab||b.closest('.tabs'))S.person=null;S.tab=b.dataset.tab;render();window.scrollTo(0,0);return}
+  if(b.dataset.view){S.view=b.dataset.view;render();return}
+  if(b.dataset.ftype){S.ftype=b.dataset.ftype;render();return}
+  if(b.dataset.cside){S.catSide=b.dataset.cside;render();return}
+  if(b.dataset.editTx){const t=S.txs.find(x=>x.id===b.dataset.editTx);if(t&&!S.readonly)txSheet(t);return}
+  if(b.dataset.person){S.person=b.dataset.person;S.tab='dues';render();window.scrollTo(0,0);if(STANDALONE)try{history.pushState({hk:'person'},'')}catch(_){}return}
+  if(b.dataset.addKind){const p=people().find(x=>x.key===S.person);entrySheet(null,{kind:b.dataset.addKind,person:p?p.name:''});return}
+  if(b.dataset.undo){if(await del('dues',b.dataset.undo))toast('আগের অবস্থায় ফিরিয়ে আনা হয়েছে');return}
+  switch(b.id){
+    case 'prev':shift(-1);break;case 'next':shift(1);break;
+    case 'go-today':S.anchor=new Date();S.view='day';render();toast('আজকের হিসাব দেখানো হচ্ছে');break;
+    case 'fab-out':case 'first-out':txSheet(null,'out');break;
+    case 'fab-in':txSheet(null,'in');break;
+    case 'fab-due':case 'first-due':{const p=S.person&&people().find(x=>x.key===S.person);entrySheet(null,{kind:'due_in',person:p?p.name:''});break}
+    case 'p-back':case 'p-back2':backToList();break;
+    case 'p-export':{const p=people().find(x=>x.key===S.person);if(p)exportPerson(p);break}
+    case 'p-settle':{const p=people().find(x=>x.key===S.person);if(p)settlePerson(p);break}
+    case 'load-sample':loadSample();break;
+    case 'clear-sample':clearSample();break;
+    case 'export':exportCSV();break;
+    case 'manage-cats':catSheet('out');break;
+  }
+});
+document.addEventListener('input',e=>{if(e.target.id==='pq'){S.pq=e.target.value;const pos=e.target.selectionStart;render();const q=$('#pq');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(_){}}return}
+  if(e.target.id==='q'){S.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('#q');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(_){}}}});
+document.addEventListener('click',e=>{if(e.target.closest('button,a'))return;const tr=e.target.closest('tr[data-edit-entry]');if(!tr||S.readonly)return;const en=S.dues.find(x=>x.id===tr.dataset.editEntry);if(en)entrySheet(en)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#overlay'))closeSheet();if(e.key==='Enter'&&e.target.matches&&e.target.matches('tr[data-edit-entry]'))e.target.click()});
+
+/* ---------- backup (standalone) ---------- */
+const CFG=window.HISAB_CONFIG||{};
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+function getClientId(){return STANDALONE?(lsGet('hk-gcid')||CFG.googleClientId||'').trim():''}
+function lastBackup(){const a=Date.parse(lsGet(ak('hk-last-drive'))||'')||0,b=Date.parse(lsGet(ak('hk-last-file'))||'')||0;return Math.max(a,b)}
+function saveFile(name,data){
+  const blob=data instanceof Blob?data:new Blob([data]);
+  const u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),4000);
+}
+function backupData(){return {app:'hisab-khata',version:1,exportedAt:new Date().toISOString(),txs:S.txs,dues:S.dues,cats:S.cats}}
+function applyBackup(j){
+  if(!j||!Array.isArray(j.txs)){toast('এটা এই অ্যাপের ব্যাকআপ ফাইল নয়।');return false}
+  const txs=j.txs.filter(t=>t&&t.id),dues=Array.isArray(j.dues)?j.dues.filter(d=>d&&d.id):[],cats=j.cats||null;
+  const done=()=>toast('হিসাব ফিরিয়ে আনা হয়েছে: '+bn(txs.length)+'টি লেনদেন, '+bn(dues.length)+'টি পাওনা-দেনা');
+  if(!backend){S.txs=txs;S.dues=dues;S.cats=cats;localSave();render();done();return true}
+  if(S.readonly){toast('এই খাতায় লেখার অনুমতি আপনার নেই।');return false}
+  restoreCloud(txs,dues,cats).then(ok=>{if(ok){done();migrateLegacy()}});
+  return true;
+}
+async function restoreCloud(txs,dues,cats){
+  const jobs=[];
+  const keepT=new Set(txs.map(t=>t.id)),keepD=new Set(dues.map(d=>d.id));
+  for(const t of S.txs)if(!keepT.has(t.id))jobs.push(()=>backend.tx.doc(t.id).delete());
+  for(const d of S.dues)if(!keepD.has(d.id))jobs.push(()=>backend.dues.doc(d.id).delete());
+  for(const t of txs)jobs.push(()=>backend.tx.doc(t.id).set(t));
+  for(const d of dues)jobs.push(()=>backend.dues.doc(d.id).set(d));
+  jobs.push(()=>backend.book.set({cats:cats}));
+  restoring=true;let n=0;
+  try{
+    for(let i=0;i<jobs.length;i+=20){
+      await Promise.all(jobs.slice(i,i+20).map(f=>f()));
+      n=Math.min(i+20,jobs.length);setRestoreStatus('ফিরিয়ে আনা হচ্ছে… '+bn(Math.round(n*100/jobs.length))+'%');
+    }
+  }catch(e){restoring=false;writeErr(e);return false}
+  restoring=false;render();return true;
+}
+let restoring=false;
+function setRestoreStatus(t){const el=document.getElementById('c-status');if(el)el.textContent=t}
+function backupCardHTML(){
+  const n=S.txs.length+S.dues.length;
+  return '<section class="card more" style="margin-top:16px"><h3>ব্যাকআপ ও অন্য জায়গায় নেওয়া</h3>'+
+    '<p>পুরো হিসাব (লেনদেন, পাওনা-দেনা, নিজের খাত) একটা <b>.json</b> ফাইলে নামিয়ে রাখুন। নতুন অ্যাকাউন্টে বা ফোনের অ্যাপে এই ফাইল দিয়েই সব ফিরিয়ে আনা যাবে।</p>'+
+    '<div class="acts">'+
+      (downloads?'<button class="btn pri" id="c-backup" type="button"'+(n?'':' disabled')+'>পুরো ব্যাকআপ ফাইল নামান</button>':'')+
+      (S.readonly?'':'<label class="btn" for="file-restore" style="cursor:pointer">ব্যাকআপ ফাইল থেকে ফিরিয়ে আনুন</label><input type="file" id="file-restore" accept=".json,application/json" hidden>')+
+      (downloads?'<button class="btn" id="export" type="button"'+(n?'':' disabled')+'>Excel-এর জন্য CSV</button>':'')+
+    '</div>'+
+    '<div class="status" id="c-status">'+(restoring?'ফিরিয়ে আনা হচ্ছে…':'শেষ ব্যাকআপ ফাইল: '+esc(fmtStamp(Date.parse(lsGet(ak('hk-last-file'))||'')||0)))+'</div>'+
+    '<div class="status">ফিরিয়ে আনলে এখনকার হিসাবের জায়গায় ফাইলের হিসাব বসবে।</div></section>';
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b||b.id!=='c-backup')return;
+  if(!downloads){toast('এখানে ফাইল নামানো যাচ্ছে না।');return}
+  try{await downloads.save({filename:'hisab-khata-backup-'+today()+'.json',data:new Blob([JSON.stringify(backupData(),null,1)],{type:'application/json'})});lsSet(ak('hk-last-file'),new Date().toISOString());toast('ব্যাকআপ ফাইল নামানো হয়েছে');render()}
+  catch(err){toast('ফাইল নামানো হয়নি।')}
+});
+function fmtStamp(ms){return ms?new Date(ms).toLocaleString('bn-BD',{day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'}):'কখনো নেওয়া হয়নি'}
+let gToken=null,gExp=0,gsiP=null,busy=false;
+
+/* ---------- Gmail accounts (phone app): one ledger per Gmail ---------- */
+let ACC=null;
+function ak(k){return ACC?k+':'+ACC.email:k}
+function accList(){try{const l=JSON.parse(lsGet('hk-accounts')||'[]');return Array.isArray(l)?l:[]}catch(e){return[]}}
+function accSave(l){lsSet('hk-accounts',JSON.stringify(l))}
+function accName(a){return a?(a.label||a.name||a.email.split('@')[0]):''}
+function accInitial(a){return (accName(a).trim()[0]||'?').toUpperCase()}
+function adoptLegacy(){
+  /* data saved before login existed goes to the first Gmail that logs in on this phone */
+  if(!ACC||lsGet('hk-legacy-owner'))return;
+  let o=null;try{o=JSON.parse(localStorage.getItem(LKEY)||'null')}catch(e){}
+  lsSet('hk-legacy-owner',ACC.email);
+  if(!o||!((o.txs||[]).length||(o.dues||[]).length))return;
+  if(lsGet(ak(LKEY)))return;
+  lsSet(ak(LKEY),JSON.stringify(o));
+  ['hk-dirty','hk-last-drive','hk-last-file'].forEach(k=>{const v=lsGet(k);if(v!=null&&lsGet(ak(k))==null)lsSet(ak(k),v)});
+}
+function switchTo(a,keepToken){
+  clearTimeout(autoT);
+  if(!keepToken){gToken=null;gChecked=null}
+  ACC=a;lsSet('hk-active',a.email);S.mode='local';S.person=null;S.tab='home';S.conflict=false;S.note='';
+  adoptLegacy();localLoad();migrateLegacy();syncReminders();render();window.scrollTo(0,0);
+}
+function loginHTML(){
+  const cid=getClientId(),n=accList().length,logo=($('.brand img')||{}).src||'';
+  let h='<section class="card login"><img src="'+esc(logo)+'" alt=""><h1>'+(n?'আরেকটা Gmail দিয়ে ঢুকুন':'আমার হিসাব খাতা')+'</h1>';
+  h+='<p>'+(n?'নতুন Gmail-এর হিসাব আলাদা খাতায় থাকবে, যেমন ব্যক্তিগত আর কোম্পানির হিসাব আলাদা।':'নিজের Gmail দিয়ে ঢুকুন। হিসাব সেই Gmail-এর Google Drive-এ জমা থাকবে। ফোন ফরম্যাট হলে বা নতুন ফোনে আবার ঢুকলেই সব হিসাব ফিরে আসবে।')+'</p>';
+  if(cid)h+='<button class="btn pri gbtn" id="g-login" type="button">Gmail দিয়ে ঢুকুন</button>';
+  else h+='<p>প্রথমবার শুধু একটা Google Client ID বসাতে হবে (APK গাইডের ধাপ ৪-এ নিয়ম আছে)।</p><div class="acts"><input type="text" id="gcid" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false"><button class="btn pri" id="gcid-save" type="button">সংরক্ষণ</button></div>';
+  if(!accList().some(a=>a.local))h+='<button class="btn" id="g-skip" type="button">Gmail ছাড়া এখন শুরু করুন (হিসাব শুধু এই ফোনে থাকবে)</button>';
+  h+='<div class="status" id="drive-status"></div>';
+  if(n&&ACC)h+='<button class="btn" id="login-cancel" type="button">বাতিল, '+esc(accName(ACC))+' খাতায় ফিরুন</button>';
+  return h+'</section><footer class="foot">Created by <b>NAIEM</b> · Version 1</footer>';
+}
+async function googleLogin(){
+  if(busy)return;busy=true;setStatus('Google-এ ঢোকা হচ্ছে…');
+  try{
+    const t=await getToken(true),u=await whoIs(t);
+    if(!u.email)throw new Error('email');
+    const l=accList();let a=l.find(x=>x.email===u.email);
+    const isNew=!a;
+    if(!a){a={email:u.email,name:u.name||u.email.split('@')[0],label:l.filter(x=>!x.local).length?'':'ব্যক্তিগত'};l.push(a);accSave(l)}
+    const loc=accList().find(x=>x.local);
+    if(loc&&!lsGet(LKEY+':'+a.email)){
+      [LKEY,'hk-dirty','hk-last-file'].forEach(k=>{const v=lsGet(k+':'+loc.email);if(v!=null)lsSet(k+':'+a.email,v);lsSet(k+':'+loc.email,null)});
+      if(lsGet(LKEY+':'+a.email))lsSet('hk-dirty:'+a.email,'1');
+      const l2=accList().filter(x=>!x.local);if(!l2.find(x=>x.email===a.email))l2.push(a);
+      if(!a.label&&loc.label&&loc.label!=='এই ফোন')a.label=loc.label;
+      accSave(l2.map(x=>x.email===a.email?a:x));
+    }
+    gChecked=t;switchTo(a,true);
+    setStatus('Drive-এ আপনার হিসাব খোঁজা হচ্ছে…');
+    busy=false;await syncAfterLogin();
+    if(isNew&&l.length>1)setTimeout(()=>toast('এই খাতার নাম দিতে (যেমন "কোম্পানি") ওপরের নামে চাপুন'),3500);
+  }catch(e){busy=false;driveErr(e);setStatus('')}
+}
+function accSheet(){
+  if(!ACC)return;
+  const l=accList();
+  openSheet('<h3>খাতা / Gmail বদলান</h3><div class="alist">'+l.map(a=>{const on=a.email===ACC.email;return '<button type="button" class="arow'+(on?' on':'')+'" data-acc="'+esc(a.email)+'"><span class="av">'+esc(accInitial(a))+'</span><span class="who"><b>'+esc(accName(a))+'</b><small>'+esc(a.local?'Gmail ছাড়া, শুধু এই ফোনে':a.email)+'</small></span>'+(on?'<span class="chip in">খোলা আছে</span>':'')+'</button>'}).join('')+'</div>'+
+    '<button class="btn" type="button" id="a-add">+ আরেকটা Gmail যোগ করুন</button>'+
+    '<div class="field"><label for="a-label">এখনকার খাতার নাম</label><input id="a-label" maxlength="24" placeholder="যেমন: ব্যক্তিগত, কোম্পানি" value="'+esc(ACC.label||'')+'"></div>'+
+    '<div class="acts"><button class="btn pri" type="submit">নাম সংরক্ষণ</button><button class="btn" type="button" id="a-cancel">বন্ধ করুন</button><button class="btn danger sp" type="button" id="a-out">লগআউট</button></div>'+
+    '<p class="sheet-help">প্রতিটা Gmail-এর হিসাব আলাদা থাকে আর সেই Gmail-এর Google Drive-এ ব্যাকআপ হয়। লগআউট করলে এই খাতা এই ফোন থেকে সরে যাবে, কিন্তু Drive-এ থেকে যাবে। আবার ঢুকলে ফিরে আসবে।</p>',
+  ()=>{
+    document.querySelectorAll('[data-acc]').forEach(b=>b.addEventListener('click',()=>{const a=accList().find(x=>x.email===b.dataset.acc);closeSheet();if(a&&a.email!==ACC.email){switchTo(a);toast('এখন খোলা: '+accName(a)+' খাতা')}}));
+    $('#a-add').addEventListener('click',()=>{closeSheet();S.mode='login';render()});
+    $('#a-cancel').addEventListener('click',closeSheet);
+    $('#a-out').addEventListener('click',e=>armThen(e.currentTarget,'লগআউট',()=>{closeSheet();logout()}));
+    $('#sheet').addEventListener('submit',e=>{e.preventDefault();const v=$('#a-label').value.trim();const l2=accList();const a=l2.find(x=>x.email===ACC.email);if(a){a.label=v;accSave(l2);ACC=a}closeSheet();render();toast('খাতার নাম সংরক্ষিত হয়েছে')});
+  });
+}
+async function logout(){
+  if(ACC.local&&(S.txs.length||S.dues.length)&&!S.txs.every(t=>t.sample)){toast('এই খাতা কোনো Gmail-এ যুক্ত নয়, লগআউট করলে হিসাব হারাবে। আগে Gmail দিয়ে ঢুকুন বা ব্যাকআপ ফাইল নামান।');return}
+  if(lsGet(ak('hk-dirty'))==='1'&&(S.txs.length||S.dues.length)&&!S.txs.every(t=>t.sample)){
+    toast('লগআউটের আগে Drive-এ ব্যাকআপ নেওয়া হচ্ছে…');
+    if(!(await driveBackup(true))){toast('Drive-এ ব্যাকআপ হয়নি, তাই লগআউট করা হলো না। ইন্টারনেট দেখে আবার চেষ্টা করুন।');return}
+  }
+  const gone=ACC.email;
+  [LKEY,'hk-dirty','hk-last-drive','hk-last-file'].forEach(k=>lsSet(k+':'+gone,null));
+  const l=accList().filter(x=>x.email!==gone);accSave(l);
+  try{if(window.google&&gToken)google.accounts.oauth2.revoke(gToken,()=>{})}catch(e){}
+  gToken=null;gChecked=null;
+  if(l.length){switchTo(l[0]);toast(gone+' লগআউট হয়েছে। এখন খোলা: '+accName(l[0]))}
+  else{ACC=null;lsSet('hk-active',null);S.txs=[];S.dues=[];S.cats=null;S.mode='login';render();toast(gone+' লগআউট হয়েছে')}
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.acct)accSheet();
+  if(b.id==='g-login')googleLogin();
+  if(b.id==='g-skip'){const l=accList();const a={email:'local',name:'এই ফোন',label:'এই ফোন',local:true};l.push(a);accSave(l);switchTo(a);toast('শুরু করুন! পরে "ব্যাকআপ" ঘর থেকে Gmail যুক্ত করতে পারবেন।')}
+  if(b.id==='link-gmail'){S.mode='login';render()}
+  if(b.id==='login-cancel'){S.mode='local';render()}
+  if(b.id==='c-take-drive')driveRestore();
+  if(b.id==='c-keep-local')driveBackup();
+});
+
+function loadGsi(){
+  if(window.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();
+  if(gsiP)return gsiP;
+  gsiP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=()=>res();sc.onerror=()=>{gsiP=null;rej(new Error('gsi'))};document.head.appendChild(sc)});
+  return gsiP;
+}
+const SCOPE_DRIVE='https://www.googleapis.com/auth/drive.file';
+const USERINFO='https://www.googleapis.com/oauth2/v3/userinfo';
+let gChecked=null;
+async function getToken(pick){
+  if(!pick&&gToken&&Date.now()<gExp-60000)return gToken;
+  await loadGsi();
+  return new Promise((res,rej)=>{
+    const cfg={client_id:getClientId(),scope:SCOPE_DRIVE+' openid email profile',
+      callback:r=>{if(r.error)return rej(r);if(!google.accounts.oauth2.hasGrantedAllScopes(r,SCOPE_DRIVE))return rej({type:'no_drive'});gToken=r.access_token;gExp=Date.now()+(r.expires_in||3600)*1000;res(gToken)},
+      error_callback:e=>rej(e)};
+    if(!pick&&ACC)cfg.hint=ACC.email;
+    const tc=google.accounts.oauth2.initTokenClient(cfg);
+    tc.requestAccessToken(pick?{prompt:'select_account'}:{prompt:'',hint:ACC?ACC.email:undefined,login_hint:ACC?ACC.email:undefined});
+  });
+}
+async function whoIs(t){const r=await fetch(USERINFO,{headers:{Authorization:'Bearer '+t}});if(!r.ok)throw new Error('userinfo '+r.status);const u=await r.json();return{email:String(u.email||'').toLowerCase(),name:u.name||''}}
+async function gfetch(url,opt){
+  const t=await getToken();
+  if(ACC&&gChecked!==t){const u=await whoIs(t);if(u.email!==ACC.email){gToken=null;throw {type:'wrong_account'}}gChecked=t}
+  opt=opt||{};opt.headers=Object.assign({Authorization:'Bearer '+t},opt.headers||{});
+  const r=await fetch(url,opt);
+  if(r.status===401){gToken=null}
+  if(!r.ok)throw new Error('Drive '+r.status);
+  return r;
+}
+const FNAME='hisab-khata-backup.json';
+async function findFile(){
+  const q=encodeURIComponent("name='"+FNAME+"' and trashed=false");
+  const r=await gfetch('https://www.googleapis.com/drive/v3/files?q='+q+'&spaces=drive&orderBy='+encodeURIComponent('modifiedTime desc')+'&fields='+encodeURIComponent('files(id,modifiedTime)'));
+  const j=await r.json();return j.files&&j.files[0];
+}
+function driveErr(e){
+  const t=e&&(e.type||e.error||e.message)||'';
+  if(t==='wrong_account')toast('অন্য Gmail বেছে নিয়েছেন। এই খাতার জন্য '+(ACC?ACC.email:'')+' বেছে নিন।');
+  else if(t==='no_drive')toast('Google Drive-এ হিসাব রাখার অনুমতির ঘরে টিক দিতে হবে। আবার চেষ্টা করুন।');
+  else if(t==='popup_closed'||t==='access_denied')toast('Google লগইন বাতিল হয়েছে।');
+  else if(t==='popup_failed_to_open')toast('লগইন উইন্ডো খোলা যায়নি। আবার চাপুন।');
+  else if(t==='gsi')toast('Google-এর সাথে সংযোগ হয়নি। ইন্টারনেট দেখুন।');
+  else toast('Drive-এর কাজ হয়নি ('+t+')। Client ID ও সেটআপ ঠিক আছে কি না দেখুন।');
+}
+async function driveBackup(silent){
+  if(ACC&&ACC.local){if(!silent){S.mode='login';render()}return false}
+  if(busy)return false;busy=true;if(!silent)setStatus('Drive-এ ব্যাকআপ হচ্ছে…');
+  let ok=false;
+  try{
+    const body=JSON.stringify(backupData()),f=await findFile();let r;
+    if(f)r=await gfetch('https://www.googleapis.com/upload/drive/v3/files/'+f.id+'?uploadType=media&fields=id,modifiedTime',{method:'PATCH',headers:{'Content-Type':'application/json'},body:body});
+    else{
+      const b='hk'+Date.now(),meta={name:FNAME,mimeType:'application/json',description:'আমার হিসাব খাতা — ব্যাকআপ'};
+      const mp='--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+body+'\r\n--'+b+'--';
+      r=await gfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:mp});
+    }
+    const j=await r.json().catch(()=>({}));
+    lsSet(ak('hk-last-drive'),j.modifiedTime||new Date().toISOString());lsSet(ak('hk-dirty'),null);S.conflict=false;ok=true;
+    if(!silent)toast('Google Drive-এ ব্যাকআপ নেওয়া হয়েছে');
+  }catch(e){if(!silent)driveErr(e)}
+  busy=false;render();return ok;
+}
+async function pullDrive(f,msg){
+  const r=await gfetch('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media');
+  if(applyBackup(await r.json())){clearTimeout(autoT);lsSet(ak('hk-dirty'),null);lsSet(ak('hk-last-drive'),f.modifiedTime||new Date().toISOString());S.conflict=false;if(msg)toast('Drive থেকে আপনার হিসাব নিয়ে আসা হয়েছে: '+bn(S.txs.length)+'টি লেনদেন, '+bn(S.dues.length)+'টি পাওনা-দেনা');render();return true}
+  return false;
+}
+async function driveRestore(){
+  if(ACC&&ACC.local){S.mode='login';render();return}
+  if(busy)return;busy=true;setStatus('Drive থেকে আনা হচ্ছে…');
+  try{
+    const f=await findFile();
+    if(!f)toast('Drive-এ এই অ্যাপের কোনো ব্যাকআপ পাওয়া যায়নি।');
+    else await pullDrive(f);
+  }catch(e){driveErr(e)}
+  busy=false;render();
+}
+/* after login: bring this Gmail's ledger up to date with its Drive copy */
+async function syncAfterLogin(){
+  const f=await findFile();
+  const local=S.txs.length+S.dues.length,last=Date.parse(lsGet(ak('hk-last-drive'))||'')||0,dirty=lsGet(ak('hk-dirty'))==='1';
+  if(!f){if(local)await driveBackup(true);toast(accName(ACC)+' খাতায় ঢুকেছেন। হিসাব এই Gmail-এর Drive-এ জমা থাকবে।');return}
+  const mt=Date.parse(f.modifiedTime)||0;
+  if(!local||(mt>last&&!dirty)){await pullDrive(f,true);return}
+  if(mt>last&&dirty){S.conflict=true;render();return}
+  if(dirty)await driveBackup(true);
+  toast(accName(ACC)+' খাতায় ঢুকেছেন');
+}
+function setStatus(t){const el=document.getElementById('drive-status');if(el)el.textContent=t}
+function renderMore(){
+  const cid=getClientId();
+  let h='<div class="more">';
+  h+='<section class="card"><h3>Google Drive ব্যাকআপ</h3>';
+  if(!cid){
+    h+='<p>Drive-এ ব্যাকআপ রাখতে একবার একটা Google Client ID বসাতে হবে। কীভাবে বানাবেন তা গাইডে ধাপে ধাপে লেখা আছে। ID বসানোর পর এখান থেকেই ব্যাকআপ নিতে ও ফিরিয়ে আনতে পারবেন।</p>'+
+      '<div class="acts"><input type="text" id="gcid" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false"><button class="btn pri" id="gcid-save" type="button">সংরক্ষণ</button></div>';
+  }else if(ACC&&ACC.local){
+    h+='<p>এই খাতা এখনো কোনো Gmail-এর সাথে যুক্ত নয়, হিসাব শুধু এই ফোনে আছে। Gmail দিয়ে ঢুকলে এই পুরো হিসাব সেই Gmail-এর খাতায় চলে যাবে আর Google Drive-এ ব্যাকআপ হবে।</p><div class="acts"><button class="btn pri" id="link-gmail" type="button">Gmail দিয়ে ঢুকুন</button></div>';
+  }else{
+    h+='<p>'+(ACC?'Gmail: <b>'+esc(ACC.email)+'</b> <button class="linkbtn" data-acct="1" type="button">খাতা / Gmail বদলান</button><br>':'')+'এই Gmail-এর Google Drive-এ <b>'+FNAME+'</b> নামে একটা ফাইলে পুরো হিসাব রাখা হবে। Google-এ সংযুক্ত থাকা অবস্থায় প্রতিটা নতুন এন্ট্রি কয়েক সেকেন্ডের মধ্যে নিজে থেকেই Drive-এ চলে যায়। পরে আবার অ্যাপ খুললে নতুন হিসাব থাকলে ওপরে “এক চাপে ব্যাকআপ” বাটন আসবে।</p>'+
+      '<div class="acts"><button class="btn pri" id="drive-backup" type="button">Drive-এ ব্যাকআপ নিন</button><button class="btn" id="drive-restore" type="button">Drive থেকে ফিরিয়ে আনুন</button></div>'+
+      '<div class="status" id="drive-status">শেষ Drive ব্যাকআপ: '+esc(fmtStamp(Date.parse(lsGet(ak('hk-last-drive'))||'')||0))+'</div>'+
+      '<div class="status">ফিরিয়ে আনলে এই ফোনের এখনকার হিসাবের জায়গায় Drive-এর হিসাব বসবে। <button class="linkbtn" id="gcid-clear" type="button">Client ID বদলান</button></div>';
+  }
+  h+='</section>';
+  const np=('Notification' in window)?Notification.permission:'unsupported';
+  h+='<section class="card"><h3>রিমাইন্ডার নোটিফিকেশন</h3><p>যেদিন কারো কাছ থেকে টাকা পাওয়ার বা কাউকে দেওয়ার কথা (বা চেক পাস হওয়ার কথা), সেদিন সকাল ৮টার পর অ্যাপ খুললেই ফোনে নোটিফিকেশন আসবে। অ্যাপ না খুললেও Android দিনে মোটামুটি একবার নিজে থেকে দেখে নোটিফিকেশন দেয়, তবে ঠিক কখন দেখবে তা ফোন ঠিক করে। ঠিক সকাল ৯টায় রিমাইন্ডার চাইলে পাওনা-দেনার খাতায় “ক্যালেন্ডারে রিমাইন্ডার” বাটন চাপুন।</p>'+
+    (np==='granted'?'<div class="acts"><span class="chip in">চালু আছে</span><button class="btn sm" id="notify-test" type="button">আজকের নোটিফিকেশন এখনই দেখান</button></div>':
+     np==='denied'?'<p class="status">নোটিফিকেশন বন্ধ করা আছে। ফোনের Settings → Apps → হিসাব খাতা → Notifications থেকে চালু করুন।</p>':
+     np==='unsupported'?'<p class="status">এই ফোন বা ব্রাউজারে নোটিফিকেশন চালু করা যাচ্ছে না।</p>':
+     '<div class="acts"><button class="btn pri" id="notify-on" type="button">নোটিফিকেশন চালু করুন</button></div>')+'</section>';
+  h+='<section class="card"><h3>ফোনে ব্যাকআপ ফাইল</h3><p>পুরো হিসাব একটা ফাইলে নামিয়ে রাখুন। পরে এই ফাইল দিয়েই সব ফিরিয়ে আনা যাবে, অন্য ফোনেও।</p>'+
+    '<div class="acts"><button class="btn pri" id="file-backup" type="button">ব্যাকআপ ফাইল নামান</button><label class="btn" for="file-restore" style="cursor:pointer">ফাইল থেকে ফিরিয়ে আনুন</label><input type="file" id="file-restore" accept=".json,application/json" hidden><button class="btn" id="export" type="button">Excel-এর জন্য CSV</button></div>'+
+    '<div class="status">শেষ ফাইল ব্যাকআপ: '+esc(fmtStamp(Date.parse(lsGet(ak('hk-last-file'))||'')||0))+'</div></section>';
+  h+='<section class="card about"><img src="icons/icon-192.png" alt=""><div><div class="t">আমার হিসাব খাতা</div><div class="v">ভার্সন ১ (Version 1)</div><div class="v">Created by <b style="color:var(--ink);letter-spacing:.06em">NAIEM</b></div></div></section>';
+  return h+'</div>';
+}
+let armT=null;
+function armThen(btn,label,fn){
+  if(btn.dataset.armed){delete btn.dataset.armed;btn.textContent=label;fn();return}
+  btn.dataset.armed='1';btn.textContent='নিশ্চিত? আবার চাপুন';clearTimeout(armT);armT=setTimeout(()=>{delete btn.dataset.armed;btn.textContent=label},4000);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='gcid-save'){const v=($('#gcid').value||'').trim();if(!/\.apps\.googleusercontent\.com$/.test(v)){toast('Client ID-র শেষে .apps.googleusercontent.com থাকতে হবে।');return}lsSet('hk-gcid',v);toast('Client ID সংরক্ষিত হয়েছে');render()}
+  if(b.id==='gcid-clear'){armThen(b,'Client ID বদলান',()=>{lsSet('hk-gcid',null);gToken=null;render()})}
+  if(b.id==='drive-backup')driveBackup();
+  if(b.id==='drive-restore')armThen(b,'Drive থেকে ফিরিয়ে আনুন',driveRestore);
+  if(b.id==='file-backup'){saveFile('hisab-khata-backup-'+today()+'.json',new Blob([JSON.stringify(backupData(),null,1)],{type:'application/json'}));lsSet(ak('hk-last-file'),new Date().toISOString());toast('ব্যাকআপ ফাইল নামানো হয়েছে');render()}
+});
+document.addEventListener('change',e=>{
+  if(e.target.id!=='file-restore'||!e.target.files[0])return;
+  const fr=new FileReader();fr.onload=()=>{try{applyBackup(JSON.parse(fr.result))}catch(_){toast('ফাইলটা পড়া যায়নি। সঠিক ব্যাকআপ ফাইল বেছে নিন।')}};fr.readAsText(e.target.files[0]);e.target.value='';
+});
+if(STANDALONE&&'serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* auto backup: while signed in to Google, every change goes to Drive a few seconds later */
+let autoT=null;
+function markDirty(){lsSet(ak('hk-dirty'),'1');if(!getClientId()||(ACC&&ACC.local)||!gToken||Date.now()>gExp-60000)return;clearTimeout(autoT);autoT=setTimeout(()=>driveBackup(true).then(()=>{if(S.tab==='more')render()}),4000)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id==='drive-restore-first')driveRestore()});
+/* reminders -> phone notifications */
+function syncReminders(){try{if(!STANDALONE||!('caches' in window))return;const list=allReminders().map(x=>({date:x.e.dueDate,text:remText(x.p,x.e)}));caches.open('hisab-data').then(c=>c.put('reminders.json',new Response(JSON.stringify(list),{headers:{'Content-Type':'application/json'}}))).catch(()=>{})}catch(e){}}
+async function notifyToday(force){
+  try{
+    if(!('Notification' in window)||Notification.permission!=='granted'||!('serviceWorker' in navigator))return;
+    const t=today();const c=await caches.open('hisab-data');const seen=await c.match('notified.txt');
+    if(!force&&seen&&(await seen.text())===t)return;
+    if(!force&&new Date().getHours()<8)return;
+    const rs=allReminders().filter(x=>x.e.dueDate<=t);
+    if(!rs.length){if(force)toast('আজ কোনো পাওনা-দেনার তারিখ নেই');return}
+    const reg=await navigator.serviceWorker.ready;
+    await reg.showNotification('আজকের পাওনা-দেনা',{body:rs.slice(0,4).map(x=>'• '+remText(x.p,x.e)+(x.e.dueDate<t?' (তারিখ পেরিয়েছে)':'')).join('\n')+(rs.length>4?'\nআরও '+bn(rs.length-4)+'টি':''),icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'hisab-today'});
+    await c.put('notified.txt',new Response(t));
+  }catch(e){}
+}
+async function enableNotify(){
+  if(!('Notification' in window)){toast('এই ফোনে নোটিফিকেশন চালু করা যাচ্ছে না।');return}
+  const perm=await Notification.requestPermission();
+  if(perm!=='granted'){toast('নোটিফিকেশনের অনুমতি দেওয়া হয়নি।');render();return}
+  try{const reg=await navigator.serviceWorker.ready;if(reg.periodicSync){const st=await navigator.permissions.query({name:'periodic-background-sync'});if(st.state==='granted')await reg.periodicSync.register('hisab-daily',{minInterval:12*60*60*1000})}}catch(e){}
+  syncReminders();toast('নোটিফিকেশন চালু হয়েছে');render();notifyToday(true);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='notify-on')enableNotify();if(b.id==='notify-test')notifyToday(true)});
+if(STANDALONE){document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')notifyToday(false)});
+setTimeout(()=>{syncReminders();notifyToday(false)},1500)}
+
+init();
+})();
+</script>
+</body>
+</html>
