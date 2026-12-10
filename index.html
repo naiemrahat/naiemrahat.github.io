@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="bn">
+<html lang="bn" translate="no">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b5d45">
 <meta name="description" content="দৈনিক, মাসিক ও বার্ষিক আয়-ব্যয় এবং পাওনা-দেনার হিসাব খাতা। Created by NAIEM.">
@@ -413,7 +414,7 @@ function render(){
   fab.innerHTML=(S.readonly||S.tab==='more')?'':(S.tab==='dues'
     ?'<button class="d" id="fab-due" type="button">+ পাওনা/দেনা</button>'
     :'<button class="o" id="fab-out" type="button">− ব্যয়</button><button class="i" id="fab-in" type="button">+ আয়</button>');
-  const slot=$('#acct-slot');if(slot)slot.innerHTML=(STANDALONE&&ACC&&S.mode!=='login')?'<button class="acct" data-acct="1" type="button" title="খাতা / Gmail বদলান"><span class="av">'+esc(accInitial(ACC))+'</span><span>'+esc(accName(ACC))+'</span></button>':'';
+  const slot=$('#acct-slot');if(slot)slot.innerHTML=(STANDALONE&&ACC&&S.mode!=='login'&&ACC.local&&accList().length===1)?'<button class="acct" id="link-gmail" type="button"><span class="av">G</span><span>সাইন ইন</span></button>':(STANDALONE&&ACC&&S.mode!=='login')?'<button class="acct" data-acct="1" type="button" title="খাতা / Gmail বদলান"><span class="av">'+esc(accInitial(ACC))+'</span><span>'+esc(accName(ACC))+'</span></button>':'';
   const tabs=document.querySelector('.tabs');if(tabs)tabs.hidden=S.mode==='login';
   const app=$('#app');
   if(S.mode==='login'){fab.innerHTML='';app.innerHTML=loginHTML();return}
@@ -987,7 +988,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.lmode){S.lmode=b.dataset.lmode;render();return}
   if(b.id==='g-login')googleLogin();
   if(b.id==='g-skip'){const l=accList();const a={email:'local',name:'এই ফোন',label:'এই ফোন',local:true};l.push(a);accSave(l);switchTo(a);toast('শুরু করুন! পরে "ব্যাকআপ" ঘর থেকে Gmail যুক্ত করতে পারবেন।')}
-  if(b.id==='link-gmail'){S.mode='login';render()}
+  if(b.id==='link-gmail'){S.mode='login';S.lmode='in';render();window.scrollTo(0,0)}
   if(b.id==='login-cancel'){S.mode='local';render()}
   if(b.id==='c-take-drive')driveRestore();
   if(b.id==='c-keep-local')driveBackup();
@@ -1088,9 +1089,8 @@ function renderMore(){
   const cid=getClientId();
   let h='<div class="more">';
   h+='<section class="card"><h3>Google Drive ব্যাকআপ</h3>';
-  if(!cid){
-    h+='<p>Gmail দিয়ে Google Drive-এ ব্যাকআপের ব্যবস্থা খুব শিগগিরই চালু হবে। ততদিন নিচের “ব্যাকআপ ফাইল নামান” দিয়ে মাঝে মাঝে ব্যাকআপ রাখুন।</p>'+
-      '<details><summary style="cursor:pointer;color:var(--muted);font-size:.85rem">ডেভেলপার সেটিং</summary><p style="margin-top:8px">Google Client ID (শেষে .apps.googleusercontent.com):</p><div class="acts"><input type="text" id="gcid" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false"><button class="btn pri" id="gcid-save" type="button">সংরক্ষণ</button></div></details>';
+  if(!cid||(ACC&&ACC.local)){
+    h+='<p>Gmail দিয়ে সাইন ইন করলে আপনার পুরো হিসাব সেই Gmail-এর Google Drive-এ নিজে থেকে ব্যাকআপ হবে। ফোন হারালে বা নতুন ফোনে একই Gmail দিয়ে ঢুকলেই সব ফিরে আসবে।'+(ACC&&ACC.local?' এখন যে হিসাব এই ফোনে আছে, সেটাও সেই Gmail-এ চলে যাবে।':'')+'</p><div class="acts"><button class="btn pri" id="link-gmail" type="button">Gmail দিয়ে সাইন ইন করুন</button></div>';
   }else if(ACC&&ACC.local){
     h+='<p>এই খাতা এখনো কোনো Gmail-এর সাথে যুক্ত নয়, হিসাব শুধু এই ফোনে আছে। Gmail দিয়ে ঢুকলে এই পুরো হিসাব সেই Gmail-এর খাতায় চলে যাবে আর Google Drive-এ ব্যাকআপ হবে।</p><div class="acts"><button class="btn pri" id="link-gmail" type="button">Gmail দিয়ে ঢুকুন</button></div>';
   }else{
