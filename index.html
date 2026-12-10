@@ -62,6 +62,8 @@ img{max-width:100%}
 .login p{margin:0;color:var(--muted)}
 .login .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .login input{flex:1 1 220px;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:10px;font-size:16px}
+.lseg{justify-self:center}.lseg button{min-width:110px;min-height:40px}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.85rem}.or::before,.or::after{content:'';flex:1;border-top:1px solid var(--line)}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 18px;font-size:1.05rem;width:100%}
 .alist{display:grid;gap:8px}
 .arow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);text-align:left;width:100%;color:inherit;min-height:52px}
@@ -916,17 +918,18 @@ function switchTo(a,keepToken){
   adoptLegacy();localLoad();migrateLegacy();syncReminders();render();window.scrollTo(0,0);
 }
 function loginHTML(){
-  const cid=getClientId(),n=accList().length,logo=($('.brand img')||{}).src||'';
-  let h='<section class="card login"><img src="'+esc(logo)+'" alt=""><h1>'+(n?'আরেকটা Gmail দিয়ে ঢুকুন':'আমার হিসাব খাতা')+'</h1>';
-  h+='<p>'+(n?'নতুন Gmail-এর হিসাব আলাদা খাতায় থাকবে, যেমন ব্যক্তিগত আর কোম্পানির হিসাব আলাদা।':'নিজের Gmail দিয়ে ঢুকুন। হিসাব সেই Gmail-এর Google Drive-এ জমা থাকবে। ফোন ফরম্যাট হলে বা নতুন ফোনে আবার ঢুকলেই সব হিসাব ফিরে আসবে।')+'</p>';
-  if(cid)h+='<button class="btn pri gbtn" id="g-login" type="button">Gmail দিয়ে ঢুকুন</button>';
-  else h+='<p>প্রথমবার শুধু একটা Google Client ID বসাতে হবে (APK গাইডের ধাপ ৪-এ নিয়ম আছে)।</p><div class="acts"><input type="text" id="gcid" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false"><button class="btn pri" id="gcid-save" type="button">সংরক্ষণ</button></div>';
-  if(!accList().some(a=>a.local))h+='<button class="btn" id="g-skip" type="button">Gmail ছাড়া এখন শুরু করুন (হিসাব শুধু এই ফোনে থাকবে)</button>';
+  const n=accList().length,logo=($('.brand img')||{}).src||'',up=S.lmode==='up';
+  let h='<section class="card login"><img src="'+esc(logo)+'" alt=""><h1>'+(n&&ACC?'আরেকটা Gmail যোগ করুন':'আমার হিসাব খাতা')+'</h1>';
+  h+='<div class="seg lseg" role="group" aria-label="সাইন ইন বা সাইন আপ"><button type="button" data-lmode="in" aria-pressed="'+(!up)+'">সাইন ইন</button><button type="button" data-lmode="up" aria-pressed="'+up+'">সাইন আপ</button></div>';
+  if(up)h+='<p>নতুন অ্যাকাউন্ট খুলতে আলাদা পাসওয়ার্ড লাগবে না। আপনার Gmail-ই আপনার অ্যাকাউন্ট। Gmail বেছে নিলেই নতুন খাতা খুলে যাবে, আর হিসাব সেই Gmail-এর Google Drive-এ জমা থাকবে।</p><button class="btn pri gbtn" id="g-login" type="button">Gmail দিয়ে সাইন আপ করুন</button>';
+  else h+='<p>আগে যে Gmail দিয়ে খাতা খুলেছেন, সেটা দিয়ে ঢুকুন। নতুন ফোনে বা ফোন ফরম্যাটের পর ঢুকলে Drive থেকে সব হিসাব নিজে থেকে চলে আসবে।</p><button class="btn pri gbtn" id="g-login" type="button">Gmail দিয়ে সাইন ইন করুন</button>';
   h+='<div class="status" id="drive-status"></div>';
+  if(!accList().some(a=>a.local))h+='<div class="or"><span>অথবা</span></div><button class="btn gbtn" id="g-skip" type="button">Gmail ছাড়া ব্যবহার করুন</button><p class="status" style="margin:0">হিসাব শুধু এই ফোনে থাকবে। পরে চাইলে Gmail যুক্ত করা যাবে।</p>';
   if(n&&ACC)h+='<button class="btn" id="login-cancel" type="button">বাতিল, '+esc(accName(ACC))+' খাতায় ফিরুন</button>';
   return h+'</section><footer class="foot">Created by <b>NAIEM</b> · Version 1</footer>';
 }
 async function googleLogin(){
+  if(!getClientId()){setStatus('Gmail দিয়ে ঢোকার ব্যবস্থা এখনো চালু করা হয়নি, খুব শিগগিরই হবে। আপাতত নিচের “Gmail ছাড়া ব্যবহার করুন” চাপুন। পরে Gmail যুক্ত করলে সব হিসাব সেখানে চলে যাবে।');return}
   if(busy)return;busy=true;setStatus('Google-এ ঢোকা হচ্ছে…');
   try{
     const t=await getToken(true),u=await whoIs(t);
@@ -981,6 +984,7 @@ async function logout(){
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.acct)accSheet();
+  if(b.dataset.lmode){S.lmode=b.dataset.lmode;render();return}
   if(b.id==='g-login')googleLogin();
   if(b.id==='g-skip'){const l=accList();const a={email:'local',name:'এই ফোন',label:'এই ফোন',local:true};l.push(a);accSave(l);switchTo(a);toast('শুরু করুন! পরে "ব্যাকআপ" ঘর থেকে Gmail যুক্ত করতে পারবেন।')}
   if(b.id==='link-gmail'){S.mode='login';render()}
@@ -1085,8 +1089,8 @@ function renderMore(){
   let h='<div class="more">';
   h+='<section class="card"><h3>Google Drive ব্যাকআপ</h3>';
   if(!cid){
-    h+='<p>Drive-এ ব্যাকআপ রাখতে একবার একটা Google Client ID বসাতে হবে। কীভাবে বানাবেন তা গাইডে ধাপে ধাপে লেখা আছে। ID বসানোর পর এখান থেকেই ব্যাকআপ নিতে ও ফিরিয়ে আনতে পারবেন।</p>'+
-      '<div class="acts"><input type="text" id="gcid" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false"><button class="btn pri" id="gcid-save" type="button">সংরক্ষণ</button></div>';
+    h+='<p>Gmail দিয়ে Google Drive-এ ব্যাকআপের ব্যবস্থা খুব শিগগিরই চালু হবে। ততদিন নিচের “ব্যাকআপ ফাইল নামান” দিয়ে মাঝে মাঝে ব্যাকআপ রাখুন।</p>'+
+      '<details><summary style="cursor:pointer;color:var(--muted);font-size:.85rem">ডেভেলপার সেটিং</summary><p style="margin-top:8px">Google Client ID (শেষে .apps.googleusercontent.com):</p><div class="acts"><input type="text" id="gcid" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false"><button class="btn pri" id="gcid-save" type="button">সংরক্ষণ</button></div></details>';
   }else if(ACC&&ACC.local){
     h+='<p>এই খাতা এখনো কোনো Gmail-এর সাথে যুক্ত নয়, হিসাব শুধু এই ফোনে আছে। Gmail দিয়ে ঢুকলে এই পুরো হিসাব সেই Gmail-এর খাতায় চলে যাবে আর Google Drive-এ ব্যাকআপ হবে।</p><div class="acts"><button class="btn pri" id="link-gmail" type="button">Gmail দিয়ে ঢুকুন</button></div>';
   }else{
