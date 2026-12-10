@@ -920,13 +920,13 @@ function switchTo(a,keepToken){
 }
 function loginHTML(){
   const n=accList().length,logo=($('.brand img')||{}).src||'',up=S.lmode==='up';
-  let h='<section class="card login"><img src="'+esc(logo)+'" alt=""><h1>'+(n&&ACC?'আরেকটা Gmail যোগ করুন':'আমার হিসাব খাতা')+'</h1>';
+  let h='<section class="card login"><img src="'+esc(logo)+'" alt=""><h1>'+(n&&ACC&&!ACC.local?'আরেকটা Gmail যোগ করুন':'আমার হিসাব খাতা')+'</h1>';
   h+='<div class="seg lseg" role="group" aria-label="সাইন ইন বা সাইন আপ"><button type="button" data-lmode="in" aria-pressed="'+(!up)+'">সাইন ইন</button><button type="button" data-lmode="up" aria-pressed="'+up+'">সাইন আপ</button></div>';
   if(up)h+='<p>নতুন অ্যাকাউন্ট খুলতে আলাদা পাসওয়ার্ড লাগবে না। আপনার Gmail-ই আপনার অ্যাকাউন্ট। Gmail বেছে নিলেই নতুন খাতা খুলে যাবে, আর হিসাব সেই Gmail-এর Google Drive-এ জমা থাকবে।</p><button class="btn pri gbtn" id="g-login" type="button">Gmail দিয়ে সাইন আপ করুন</button>';
   else h+='<p>আগে যে Gmail দিয়ে খাতা খুলেছেন, সেটা দিয়ে ঢুকুন। নতুন ফোনে বা ফোন ফরম্যাটের পর ঢুকলে Drive থেকে সব হিসাব নিজে থেকে চলে আসবে।</p><button class="btn pri gbtn" id="g-login" type="button">Gmail দিয়ে সাইন ইন করুন</button>';
   h+='<div class="status" id="drive-status"></div>';
   if(!accList().some(a=>a.local))h+='<div class="or"><span>অথবা</span></div><button class="btn gbtn" id="g-skip" type="button">Gmail ছাড়া ব্যবহার করুন</button><p class="status" style="margin:0">হিসাব শুধু এই ফোনে থাকবে। পরে চাইলে Gmail যুক্ত করা যাবে।</p>';
-  if(n&&ACC)h+='<button class="btn" id="login-cancel" type="button">বাতিল, '+esc(accName(ACC))+' খাতায় ফিরুন</button>';
+  if(n&&ACC)h+='<button class="btn" id="login-cancel" type="button">'+(ACC.local?'বাতিল, ফিরে যান':'বাতিল, '+esc(accName(ACC))+' খাতায় ফিরুন')+'</button>';
   return h+'</section><footer class="foot">Created by <b>NAIEM</b> · Version 1</footer>';
 }
 async function googleLogin(){
