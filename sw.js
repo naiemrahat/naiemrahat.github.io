@@ -1,13 +1,14 @@
-// আমার হিসাব খাতা — অফলাইন সাপোর্ট (Version 1, cache v4)
-const CACHE = 'hisab-khata-v4';
+// আমার হিসাব খাতা — অফলাইন সাপোর্ট (Version 1, cache v5)
+const CACHE = 'hisab-khata-v5';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './config.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/favicon-32.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // সার্ভার থেকে সরাসরি নতুন কপি নাও (ব্রাউজারের পুরনো জমা কপি নয়)
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'hisab-data').map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'hisab-data').map(k => caches.delete(k)))).then(() => self.clients.claim()).then(() => notifyUpdated()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
