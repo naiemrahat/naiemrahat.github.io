@@ -166,6 +166,29 @@ main{max-width:1080px;margin:0 auto;padding-block:18px 110px;padding-left:max(16
 .subtabs button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:1px 10px;font-size:.8rem;color:var(--muted)}
 .subtabs button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 
+.tpage .tp-title{font-family:var(--f-display);font-size:1.45rem;margin:14px 0 10px;line-height:1.2}
+.tpage .tp-title small{display:block;font-size:.88rem;color:var(--muted);font-weight:500;font-family:var(--f-body)}
+.tp-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:0 0 12px}
+.tp-sum>div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:2px;min-width:0}
+.tp-sum span{font-size:.8rem;color:var(--muted)}.tp-sum b{font-family:var(--f-display);font-size:1.2rem;white-space:nowrap}
+.tp-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:4px}
+.tp-tools input{flex:1 1 200px;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:9px 12px;font-size:16px}
+.tday{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.tdh{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:.92rem;margin-bottom:8px;flex-wrap:wrap}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;margin-bottom:8px;color:inherit;font:inherit;cursor:pointer;min-height:58px}
+.trow:hover{border-color:var(--brand)}
+.trow .tcat{font-weight:600;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.trow .tnote{color:var(--muted);font-size:.92rem;overflow-wrap:anywhere}
+.trow .tamt{grid-column:2;grid-row:1/span 2;font-family:var(--f-display);font-size:1.25rem;font-weight:700;white-space:nowrap}
+.bal>button{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:0;display:grid;gap:1px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.bal>button:hover{border-color:var(--brand)}
+.bal .go{font-size:.78rem;color:var(--brand);font-weight:600}
+button.stat{font:inherit;text-align:left;width:100%;cursor:pointer;color:inherit}
+button.stat:hover{border-color:var(--brand)}
+.stat .go{font-size:.78rem;color:var(--brand);font-weight:600;margin-top:2px}
+.vbig{font-family:var(--f-display);font-size:2rem;font-weight:700;margin:2px 0 10px;line-height:1.1}
+.vlist{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 18px;margin:0 0 14px}
+.vlist dt{color:var(--muted)}.vlist dd{margin:0;overflow-wrap:anywhere;font-weight:500}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
 .toolbar input{flex:1 1 180px;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:6px 10px}
 .day{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
@@ -491,13 +514,13 @@ function renderHome(){
   let h='<section class="stats">'+
     '<div class="stat hero"><div class="lbl">নিট (আয় − ব্যয়)</div><div class="val num">'+money(net)+'</div><div class="sub">'+(rate==null?(s.o?'এই সময়ে কোনো আয় নেই':'কোনো লেনদেন নেই'):('আয়ের '+bn(rate)+'% খরচ হয়েছে'))+'</div>'+
       '<div class="meter" aria-hidden="true">'+(tot?'<span style="width:'+(s.i/tot*100)+'%;background:var(--gold)"></span><span style="width:'+(s.o/tot*100)+'%;background:rgba(255,255,255,.35)"></span>':'')+'</div></div>'+
-    '<div class="stat" style="--dot:var(--in)"><div class="lbl">মোট আয়</div><div class="val num amt in">'+money(s.i)+'</div><div class="sub">'+bn(list.filter(t=>t.type==='in').length)+'টি এন্ট্রি</div></div>'+
-    '<div class="stat" style="--dot:var(--out)"><div class="lbl">মোট ব্যয়</div><div class="val num amt out">'+money(s.o)+'</div><div class="sub">'+avgLine(s.o)+'</div></div>'+
+    '<button type="button" class="stat" data-txpage="in" style="--dot:var(--in)"><div class="lbl">মোট আয়</div><div class="val num amt in">'+money(s.i)+'</div><div class="sub">'+bn(list.filter(t=>t.type==='in').length)+'টি এন্ট্রি</div><div class="go">সব আয় দেখুন ›</div></button>'+
+    '<button type="button" class="stat" data-txpage="out" style="--dot:var(--out)"><div class="lbl">মোট ব্যয়</div><div class="val num amt out">'+money(s.o)+'</div><div class="sub">'+avgLine(s.o)+'</div><div class="go">সব ব্যয় দেখুন ›</div></button>'+
     '<div class="stat" style="--dot:var(--gold)"><div class="lbl">পাওনা / দেনা</div><div class="val num" style="font-size:1.15rem"><span class="amt in">'+money(recv)+'</span> <span style="color:var(--muted)">/</span> <span class="amt out">'+money(give)+'</span></div><div class="sub">সব মিলিয়ে হাতে আছে '+money(all.i-all.o)+'</div></div>'+
   '</section>';
   h+='<section class="grid2"><div class="card"><h3>'+chartTitle()+'<span class="legend"><span style="--c:var(--in)">আয়</span><span style="--c:var(--out)">ব্যয়</span></span></h3>'+chartSVG()+'</div>'+
     '<div class="card"><h3>'+pLbl+' আয়-ব্যয়<span class="subtabs"><button type="button" data-cside="out" aria-pressed="'+(S.catSide==='out')+'">ব্যয়</button><button type="button" data-cside="in" aria-pressed="'+(S.catSide==='in')+'">আয়</button></span></h3>'+catsHTML(list)+'</div></section>';
-  h+='<section class="card"><h3>'+pLbl+' লেনদেন <small>'+bn(list.length)+'টি</small><button class="linkbtn" data-tab="list" type="button" style="margin-left:auto">সব দেখুন ›</button></h3>'+txListHTML(list.slice().sort(cmpTx).slice(0,8),true)+'</section>';
+  h+='<section class="card"><h3>'+pLbl+' লেনদেন <small>'+bn(list.length)+'টি</small><button class="linkbtn" data-txpage="all" type="button" style="margin-left:auto">সব দেখুন ›</button></h3>'+txListHTML(list.slice().sort(cmpTx).slice(0,8),true)+'</section>';
   return h;
 }
 function avgLine(o){
@@ -548,33 +571,82 @@ function txListHTML(list,compact){
   return Object.keys(groups).sort().reverse().map(d=>{
     const g=groups[d],s=sums(g);
     return '<div class="day"><div class="dayhead"><span>'+esc(fmtDate(d,{weekday:'long',day:'numeric',month:'long'}))+'</span><span class="num">'+(s.i?'<span class="amt in">+'+money(s.i)+'</span> ':'')+(s.o?'<span class="amt out">−'+money(s.o)+'</span>':'')+'</span></div>'+
-      g.map(t=>'<button class="row" type="button" data-edit-tx="'+esc(t.id)+'"><span class="chip'+(t.type==='in'?' in':'')+'">'+esc(t.cat)+'</span><span class="desc">'+(t.note?esc(t.note):'<small>'+(t.type==='in'?'আয়':'খরচ')+'</small>')+(t.sample?'<span class="sample-tag">নমুনা</span>':'')+'</span><span class="amt num '+(t.type==='in'?'in':'out')+'">'+(t.type==='in'?'+':'−')+money(+t.amount)+'</span></button>').join('')+'</div>';
+      g.map(t=>'<button class="row" type="button" data-view-tx="'+esc(t.id)+'"><span class="chip'+(t.type==='in'?' in':'')+'">'+esc(t.cat)+'</span><span class="desc">'+(t.note?esc(t.note):'<small>'+(t.type==='in'?'আয়':'খরচ')+'</small>')+(t.sample?'<span class="sample-tag">নমুনা</span>':'')+'</span><span class="amt num '+(t.type==='in'?'in':'out')+'">'+(t.type==='in'?'+':'−')+money(+t.amount)+'</span></button>').join('')+'</div>';
   }).join('');
 }
 function balHTML(s,r){
   const net=s.i-s.o,cum=sums(S.txs.filter(t=>t.date<=r[1])),cn=cum.i-cum.o;
   const st=net>0?['জমা থাকলো','in']:net<0?['ঘাটতি হলো (আয়ের চেয়ে খরচ বেশি)','out']:['সমান সমান, কিছু জমেনি','eq'];
   const pl={day:'আজ',month:'এই মাসে',year:'এই বছরে'}[S.view];
-  return '<div class="bal"><div><span class="lbl">'+pl+' আয়</span><b class="num amt in">+'+money(s.i)+'</b></div>'+
-    '<div><span class="lbl">'+pl+' ব্যয়</span><b class="num amt out">−'+money(s.o)+'</b></div>'+
+  return '<div class="bal"><button type="button" data-txpage="in"><span class="lbl">'+pl+' আয়</span><b class="num amt in">+'+money(s.i)+'</b><span class="go">সব আয় দেখুন ›</span></button>'+
+    '<button type="button" data-txpage="out"><span class="lbl">'+pl+' ব্যয়</span><b class="num amt out">−'+money(s.o)+'</b><span class="go">সব ব্যয় দেখুন ›</span></button>'+
     '<div class="res '+st[1]+'"><span class="lbl">ব্যালেন্স (আয় − ব্যয়)</span><b class="num">'+(net>0?'+':'')+money(net)+'</b><span class="st">'+st[0]+'</span></div></div>'+
     '<div class="dayhead" style="margin:0 0 6px"><span>শুরু থেকে এই সময়ের শেষ পর্যন্ত মোট ব্যালেন্স</span><b class="num amt '+(cn<0?'out':'in')+'">'+(cn>0?'+':'')+money(cn)+'</b></div>';
 }
 function renderList(){
-  const r=range();let list=S.txs.filter(t=>inRange(t,r));
-  const s=sums(list);
-  if(S.ftype!=='all')list=list.filter(t=>t.type===S.ftype);
+  if(S.txpage)return txPageHTML();
+  const r=range(),all=S.txs.filter(t=>inRange(t,r)),s=sums(all);
+  const recent=all.slice().sort(cmpTx).slice(0,10);
+  const f=[['all','সব'],['in','আয়'],['out','ব্যয়']];
+  return '<section class="card"><div class="toolbar"><div class="seg" role="group" aria-label="দেখুন">'+f.map(x=>'<button type="button" data-txpage="'+x[0]+'" aria-pressed="false">'+x[1]+'</button>').join('')+'</div>'+
+    (S.readonly?'':'<button class="btn sm" id="manage-cats" type="button">খাত সাজান</button>')+
+    (downloads?'<button class="btn sm" id="export" type="button">Excel-এ নামান</button>':'')+'</div>'+
+    balHTML(s,r)+
+    '<div class="dayhead" style="margin:0 0 8px"><span>সাম্প্রতিক '+bn(recent.length)+'টি (মোট '+bn(all.length)+'টি)</span>'+(all.length?'<button class="linkbtn" type="button" data-txpage="all">সব লেনদেন দেখুন ›</button>':'')+'</div>'+
+    txListHTML(recent)+'</section>'+(STANDALONE?'':backupCardHTML());
+}
+const TXP={all:'সব লেনদেন',in:'সব আয়',out:'সব ব্যয়'};
+function periodName(){const r=range(),a=S.anchor;return S.view==='day'?fmtDate(r[0],{weekday:'long',day:'numeric',month:'long',year:'numeric'}):S.view==='month'?a.toLocaleDateString('bn-BD',{month:'long',year:'numeric'}):a.toLocaleDateString('bn-BD',{year:'numeric'})+' সাল'}
+function txPageList(){
+  const ty=S.txpage,r=range();let list=S.txs.filter(t=>inRange(t,r)&&(ty==='all'||t.type===ty));
   const q=S.q.trim().toLowerCase();
   if(q)list=list.filter(t=>(t.note||'').toLowerCase().includes(q)||(t.cat||'').toLowerCase().includes(q));
-  list.sort(cmpTx);
-  const f=[['all','সব'],['in','আয়'],['out','ব্যয়']];
-  return '<section class="card"><div class="toolbar"><div class="seg" role="group" aria-label="ধরন">'+f.map(x=>'<button type="button" data-ftype="'+x[0]+'" aria-pressed="'+(S.ftype===x[0])+'">'+x[1]+'</button>').join('')+'</div>'+
-    '<input id="q" type="search" placeholder="নোট বা খাত দিয়ে খুঁজুন" value="'+esc(S.q)+'">'+
-    (S.readonly?'':'<button class="btn sm" id="manage-cats" type="button">খাত সাজান</button>')+
-    (downloads?'<button class="btn sm" id="export" type="button">CSV ব্যাকআপ</button>':'')+'</div>'+
-    balHTML(s,r)+
-    '<div class="dayhead" style="margin:0 0 8px"><span>'+bn(list.length)+'টি এন্ট্রি দেখানো হচ্ছে</span></div>'+
-    txListHTML(list)+'</section>'+(STANDALONE?'':backupCardHTML());
+  return list.sort(cmpTx);
+}
+function txPageHTML(){
+  const ty=S.txpage,list=txPageList(),s=sums(list);
+  const nav=b=>'<div class="pnav'+(b?' bottom':'')+'"><button class="btn" type="button" id="'+(b?'tp-back2':'tp-back')+'">‹ ফিরে যান</button>'+(downloads&&list.length?'<button class="btn pri" type="button" id="tp-export">Excel-এ নামান</button>':'')+'</div>';
+  let h='<section class="card tpage">'+nav(0)+'<h2 class="tp-title">'+TXP[ty]+'<small>'+esc(periodName())+' · ওপরের দিন/মাস/বছর বদলে অন্য সময় দেখুন</small></h2>';
+  h+='<div class="tp-sum">'+(ty!=='out'?'<div><span>মোট আয়</span><b class="num amt in">'+money(s.i)+'</b></div>':'')+(ty!=='in'?'<div><span>মোট ব্যয়</span><b class="num amt out">'+money(s.o)+'</b></div>':'')+(ty==='all'?'<div><span>ব্যালেন্স</span><b class="num">'+(s.i-s.o>0?'+':'')+money(s.i-s.o)+'</b></div>':'')+'<div><span>এন্ট্রি</span><b class="num">'+bn(list.length)+'টি</b></div></div>';
+  h+='<div class="tp-tools"><div class="seg" role="group" aria-label="ধরন">'+Object.keys(TXP).map(k=>'<button type="button" data-txpage="'+k+'" aria-pressed="'+(k===ty)+'">'+{all:'সব',in:'আয়',out:'ব্যয়'}[k]+'</button>').join('')+'</div><input id="q" type="search" placeholder="নোট বা খাত দিয়ে খুঁজুন" value="'+esc(S.q)+'"></div>';
+  if(!list.length)h+='<div class="emptystate" style="padding:18px">'+(S.q.trim()?'খোঁজার সাথে মেলে এমন কিছু পাওয়া যায়নি।':'এই সময়ে কোনো '+(ty==='in'?'আয়':ty==='out'?'ব্যয়':'লেনদেন')+' নেই।')+'</div>';
+  const g={};for(const t of list)(g[t.date]=g[t.date]||[]).push(t);
+  h+=Object.keys(g).sort().reverse().map(d=>{const x=sums(g[d]);
+    return '<div class="tday"><div class="tdh"><span>'+esc(fmtDate(d,{weekday:'long',day:'numeric',month:'long'}))+'</span><span class="num">'+(x.i?'<span class="amt in">+'+money(x.i)+'</span> ':'')+(x.o?'<span class="amt out">−'+money(x.o)+'</span>':'')+'</span></div>'+
+      g[d].map(t=>'<button class="trow" type="button" data-view-tx="'+esc(t.id)+'"><span class="tcat"><span class="chip'+(t.type==='in'?' in':'')+'">'+esc(t.cat)+'</span>'+(t.sample?'<span class="sample-tag">নমুনা</span>':'')+'</span><span class="tamt num amt '+(t.type==='in'?'in':'out')+'">'+(t.type==='in'?'+':'−')+money(+t.amount||0)+'</span><span class="tnote">'+(t.note?esc(t.note):(t.type==='in'?'আয়':'খরচ'))+'</span></button>').join('')+'</div>'}).join('');
+  return h+nav(1)+'</section>';
+}
+function openTxPage(ty){
+  const was=!!S.txpage;S.txpage=ty;S.tab='list';S.person=null;if(!was)S.q='';render();if(!was)window.scrollTo(0,0);
+  if(STANDALONE&&!was)try{history.pushState({hk:'txpage'},'')}catch(_){}
+}
+function closeTxPage(fromPop){
+  if(STANDALONE&&!fromPop&&history.state&&history.state.hk==='txpage'){history.back();return}
+  S.txpage=null;S.q='';render();window.scrollTo(0,0);
+}
+window.addEventListener('popstate',()=>{if(S.txpage&&!S.person)closeTxPage(true)});
+
+/* ---------- details (view only; editing is a separate button) ---------- */
+function txView(t,canEdit){
+  const inc=t.type==='in';
+  openSheet('<h3>'+(inc?'আয়':'ব্যয়')+'-এর বিস্তারিত</h3>'+
+    '<div class="vbig num amt '+(inc?'in':'out')+'">'+(inc?'+':'−')+money(+t.amount||0)+'</div>'+
+    '<dl class="vlist"><dt>খাত</dt><dd>'+esc(t.cat)+'</dd><dt>তারিখ</dt><dd>'+esc(fmtDate(t.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</dd><dt>নোট</dt><dd>'+(t.note?esc(t.note):'—')+'</dd>'+
+    (t.createdAt?'<dt>লেখা হয়েছে</dt><dd>'+esc(new Date(t.createdAt).toLocaleString('bn-BD',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}))+'</dd>':'')+
+    (t.sample?'<dt>ধরন</dt><dd><span class="sample-tag">নমুনা এন্ট্রি</span></dd>':'')+'</dl>'+
+    '<div class="acts">'+(canEdit&&!S.readonly?'<button class="btn pri" type="button" id="v-edit">এডিট করুন</button>':'')+'<button class="btn" type="submit">বন্ধ করুন</button></div>'+
+    (canEdit?'':'<p class="sheet-help">বদলাতে চাইলে “লেনদেন” ঘরে গিয়ে এন্ট্রিটা খুলে “এডিট করুন” চাপুন।</p>'),
+  ()=>{const ed=$('#v-edit');if(ed)ed.addEventListener('click',()=>{closeSheet();txSheet(t)});$('#sheet').addEventListener('submit',ev=>{ev.preventDefault();closeSheet()})});
+}
+function entryView(en){
+  const k=KINDS[en.kind];
+  openSheet('<h3>'+esc(en.person)+' · '+k.lbl+'</h3>'+
+    '<div class="vbig num amt '+(k.sign>0?'in':'out')+'">'+(k.sign>0?'+':'−')+money(+en.amount||0)+'</div>'+
+    '<dl class="vlist"><dt>ধরন</dt><dd>'+esc(k.lbl)+' ('+esc(k.hint)+')</dd><dt>তারিখ</dt><dd>'+esc(fmtDate(en.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</dd>'+
+    (en.method?'<dt>মাধ্যম</dt><dd>'+esc(en.method)+'</dd>':'')+(en.dueDate?'<dt>কবে দেওয়ার কথা</dt><dd>'+esc(fmtDate(en.dueDate,{day:'numeric',month:'long',year:'numeric'}))+'</dd>':'')+
+    '<dt>বিবরণ</dt><dd>'+(en.note?esc(en.note):'—')+'</dd></dl>'+
+    '<div class="acts">'+(S.readonly?'':'<button class="btn pri" type="button" id="v-edit">এডিট করুন</button>')+'<button class="btn" type="submit">বন্ধ করুন</button></div>',
+  ()=>{const ed=$('#v-edit');if(ed)ed.addEventListener('click',()=>{closeSheet();entrySheet(en)});$('#sheet').addEventListener('submit',ev=>{ev.preventDefault();closeSheet()})});
 }
 
 /* ---------- dues: one ledger per person ---------- */
@@ -802,28 +874,96 @@ async function clearSample(){
   toast('নমুনা মুছে ফেলা হয়েছে');
 }
 
-/* ---------- export ---------- */
-async function exportCSV(){
-  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-  let csv='﻿ধরন,তারিখ,খাত,পরিমাণ,নোট\n'+S.txs.slice().sort((a,b)=>a.date<b.date?-1:1).map(t=>[t.type==='in'?'আয়':'ব্যয়',t.date,t.cat,t.amount,t.note].map(q).join(',')).join('\n');
-  csv+='\n\nনাম,তারিখ,ধরন,পরিমাণ,মাধ্যম,কবে দেওয়ার কথা,নোট,ব্যালেন্স\n'+people().map(p=>p.rows.map(r=>[p.name,r.e.date,KINDS[r.e.kind].lbl,(KINDS[r.e.kind].sign>0?'':'-')+r.e.amount,r.e.method,r.e.dueDate,r.e.note,r.bal].map(q).join(',')).join('\n')).join('\n');
-  try{await downloads.save({filename:'hisab-khata-'+today()+'.csv',data:new Blob([csv],{type:'text/csv'})})}catch(e){toast('ফাইল সংরক্ষণ হয়নি।')}
+/* ---------- Excel (.xlsx) writer: no library, works offline ---------- */
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC_T[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zipStore(files,type){
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  for(const f of files){
+    const nm=enc.encode(f.name),data=enc.encode(f.text),crc=crc32(data);
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);
+    h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,nm.length,true);
+    parts.push(h.buffer,nm,data);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(14,0x21,true);
+    c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cen.push(c.buffer,nm);
+    off+=30+nm.length+data.length;
+  }
+  const csize=cen.reduce((a,b)=>a+b.byteLength,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,csize,true);e.setUint32(16,off,true);
+  return new Blob(parts.concat(cen,[e.buffer]),{type:type});
 }
-
-/* one person's ledger -> Excel (CSV) */
-async function exportPerson(p){
+const xesc=v=>String(v).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function colName(i){let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s}
+/* sheet: {name, rows:[[...]], kinds:{rowIndex:'t'|'h'|'b'}, widths:[...], freeze:n} — t title, h header, b bold total */
+function makeXlsx(sheets){
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',NS='http://schemas.openxmlformats.org/';
+  const ws=sheets.map(sh=>{
+    const rows=sh.rows.map((r,ri)=>{const kd=(sh.kinds||{})[ri]||'';
+      return '<row r="'+(ri+1)+'">'+r.map((v,ci)=>{if(v===''||v==null)return '';const ref=colName(ci)+(ri+1),num=typeof v==='number'&&isFinite(v);
+        const mon=num&&(sh.money||[]).indexOf(ci)>=0,st=kd==='t'?1:kd==='h'?2:kd==='b'?(mon?4:3):(mon?5:0);
+        return num?'<c r="'+ref+'" s="'+st+'"><v>'+v+'</v></c>':'<c r="'+ref+'" s="'+st+'" t="inlineStr"><is><t xml:space="preserve">'+xesc(v)+'</t></is></c>'}).join('')+'</row>'}).join('');
+    const fz=sh.freeze?'<sheetViews><sheetView workbookViewId="0"><pane ySplit="'+sh.freeze+'" topLeftCell="A'+(sh.freeze+1)+'" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>':'';
+    const cols=sh.widths?'<cols>'+sh.widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols>':'';
+    return X+'<worksheet xmlns="'+NS+'spreadsheetml/2006/main">'+fz+cols+'<sheetData>'+rows+'</sheetData></worksheet>';
+  });
+  const files=[
+    {name:'[Content_Types].xml',text:X+'<Types xmlns="'+NS+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+ws.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>'},
+    {name:'_rels/.rels',text:X+'<Relationships xmlns="'+NS+'package/2006/relationships"><Relationship Id="rId1" Type="'+NS+'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:'xl/workbook.xml',text:X+'<workbook xmlns="'+NS+'spreadsheetml/2006/main" xmlns:r="'+NS+'officeDocument/2006/relationships"><sheets>'+sheets.map((sh,i)=>'<sheet name="'+xesc(sh.name.replace(/[\[\]:*?\/\\]/g,' ').slice(0,31))+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>'},
+    {name:'xl/_rels/workbook.xml.rels',text:X+'<Relationships xmlns="'+NS+'package/2006/relationships">'+sheets.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+NS+'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId'+(sheets.length+1)+'" Type="'+NS+'officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {name:'xl/styles.xml',text:X+'<styleSheet xmlns="'+NS+'spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE2F2EA"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="4" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyNumberFormat="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'}
+  ].concat(ws.map((t,i)=>({name:'xl/worksheets/sheet'+(i+1)+'.xml',text:t})));
+  return zipStore(files,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+async function saveXlsx(base,sheets,msg){
   if(!downloads){toast('এখানে ফাইল নামানো যাচ্ছে না।');return}
-  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',line=a=>a.map(q).join(',');
-  const st=b=>b>0?'আমি পাব':b<0?'আমি দেব':'সমান';
-  let plus=0,minus=0;
-  const rows=p.rows.map((r,i)=>{const e=r.e,k=KINDS[e.kind],a=+e.amount||0;if(k.sign>0)plus+=a;else minus+=a;
-    return line([i+1,e.date,k.lbl,(e.note||'')+(e.auto?' (মিটানো)':''),e.method||'',k.sign>0?a:'',k.sign<0?a:'',Math.abs(r.bal),st(r.bal),(e.kind==='due_in'||e.kind==='due_out')?(e.dueDate||''):''])});
-  let csv='﻿'+line(['নাম',p.name])+'\n'+line(['এখনকার অবস্থা',st(p.bal),Math.abs(p.bal)])+'\n'+line(['মোট লেনদেন',p.list.length])+'\n'+line(['ফাইল তৈরি',today()])+'\n\n';
-  csv+=line(['ক্রম','তারিখ','ধরন','বিবরণ','মাধ্যম','পাওনা বাড়লো (+)','পাওনা কমলো (−)','ব্যালেন্স','অবস্থা','কবে দেওয়ার কথা'])+'\n'+rows.join('\n')+'\n';
-  csv+=line(['','','','মোট','',plus,minus,Math.abs(p.bal),st(p.bal),''])+'\n';
-  const safe=p.name.replace(/[^\p{L}\p{M}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'')||'hisab';
-  try{await downloads.save({filename:'hisab-'+safe+'-'+today()+'.csv',data:new Blob([csv],{type:'text/csv'})});toast(p.name+'-এর হিসাব Excel ফাইলে নামানো হয়েছে')}
+  const safe=String(base).replace(/[^\p{L}\p{M}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'')||'hisab';
+  try{await downloads.save({filename:safe+'-'+today()+'.xlsx',data:makeXlsx(sheets)});toast(msg||'Excel ফাইল নামানো হয়েছে')}
   catch(e){toast('ফাইল সংরক্ষণ হয়নি।')}
+}
+const amtN=v=>Math.round((+v||0)*100)/100;
+const stLbl=b=>b>0?'আমি পাব':b<0?'আমি দেব':'সমান';
+function personRows(p){
+  let plus=0,minus=0;
+  const rows=p.rows.map((r,i)=>{const e=r.e,k=KINDS[e.kind],a=amtN(e.amount);if(k.sign>0)plus+=a;else minus+=a;
+    return [i+1,e.date,k.lbl,(e.note||'')+(e.auto?' (মিটানো)':''),e.method||'',k.sign>0?a:'',k.sign<0?a:'',Math.abs(r.bal),stLbl(r.bal),(e.kind==='due_in'||e.kind==='due_out')?(e.dueDate||''):'']});
+  return {rows:rows,plus:amtN(plus),minus:amtN(minus)};
+}
+const PH=['ক্রম','তারিখ','ধরন','বিবরণ','মাধ্যম','পাওনা বাড়লো (+)','পাওনা কমলো (−)','ব্যালেন্স','অবস্থা','কবে দেওয়ার কথা'],PW=[6,12,14,30,14,16,16,14,11,16];
+function txSheetData(title,sub,list,ty){
+  const rows=[[title],[sub],[],['ক্রম','তারিখ','বার','ধরন','খাত','নোট','আয় (৳)','ব্যয় (৳)']];let I=0,O=0;
+  list.forEach((t,i)=>{const a=amtN(t.amount);if(t.type==='in')I+=a;else O+=a;rows.push([i+1,t.date,pd(t.date).toLocaleDateString('bn-BD',{weekday:'long'}),t.type==='in'?'আয়':'ব্যয়',t.cat||'',t.note||'',t.type==='in'?a:'',t.type==='out'?a:''])});
+  const tr=rows.length;rows.push(['','','','','','মোট',ty==='out'?'':amtN(I),ty==='in'?'':amtN(O)]);if(!ty||ty==='all')rows.push(['','','','','','ব্যালেন্স (আয় − ব্যয়)',amtN(I-O),'']);
+  return {rows:rows,kinds:{0:'t',3:'h',[tr]:'b',[tr+1]:'b'},widths:[6,12,11,8,16,34,14,14],freeze:4,money:[6,7]};
+}
+async function exportExcel(){
+  const list=S.txs.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.createdAt||0)-(b.createdAt||0));
+  const a=txSheetData('আমার হিসাব খাতা — সব আয়-ব্যয়','ফাইল তৈরি: '+today()+(ACC&&!ACC.local?' · '+accName(ACC):''),list);
+  const ps=people().sort((x,y)=>x.name.localeCompare(y.name,'bn'));
+  const pr=[['পাওনা-দেনা — প্রতি জনের খাতা'],[],PH],pk={0:'t',2:'h'};
+  for(const p of ps){const d=personRows(p);pr.push([p.name+' — এখন: '+stLbl(p.bal)+(p.bal?' ৳'+Math.abs(p.bal):'')]);pk[pr.length-1]='b';d.rows.forEach(r=>pr.push(r));pr.push([])}
+  const sm=[['প্রতি জনের সারাংশ'],[],['নাম','অবস্থা','পরিমাণ (৳)','মোট লেনদেন','শেষ লেনদেন']];
+  ps.forEach(p=>sm.push([p.name,stLbl(p.bal),Math.abs(p.bal),p.list.length,p.last]));
+  const recv=dueTotals('get'),give=dueTotals('give'),st=sm.length;sm.push([],['মোট পাব','',amtN(recv)],['মোট দেব','',amtN(give)]);
+  await saveXlsx('hisab-khata',[
+    Object.assign({name:'আয়-ব্যয়'},a),
+    {name:'পাওনা-দেনা',rows:pr,kinds:pk,widths:PW,freeze:3,money:[5,6,7]},
+    {name:'জনপ্রতি সারাংশ',rows:sm,kinds:{0:'t',2:'h',[st+1]:'b',[st+2]:'b'},widths:[22,12,14,12,14],freeze:3,money:[2]}
+  ],'পুরো হিসাব Excel ফাইলে নামানো হয়েছে');
+}
+async function exportTxPage(){
+  const list=txPageList().slice().reverse(),t=TXP[S.txpage];
+  await saveXlsx('hisab-'+{all:'sob',in:'ay',out:'bay'}[S.txpage],[Object.assign({name:t},txSheetData(t+' — '+periodName(),'ফাইল তৈরি: '+today()+(S.q.trim()?' · খোঁজা হয়েছে: '+S.q.trim():''),list,S.txpage))],t+'-এর তালিকা Excel ফাইলে নামানো হয়েছে');
+}
+/* one person's ledger -> Excel */
+async function exportPerson(p){
+  const d=personRows(p);
+  const rows=[[p.name+' — পাওনা-দেনার খাতা'],['এখনকার অবস্থা: '+stLbl(p.bal)+(p.bal?' '+money(Math.abs(p.bal)):'')],['মোট লেনদেন: '+bn(p.list.length)+'টি'],['ফাইল তৈরি: '+today()],[],PH].concat(d.rows);
+  const tr=rows.length;rows.push(['','','','মোট','',d.plus,d.minus,Math.abs(p.bal),stLbl(p.bal),'']);
+  await saveXlsx('hisab-'+p.name,[{name:p.name,rows:rows,kinds:{0:'t',5:'h',[tr]:'b'},widths:PW,freeze:6,money:[5,6,7]}],p.name+'-এর হিসাব Excel ফাইলে নামানো হয়েছে');
 }
 function backToList(fromPop){
   if(STANDALONE&&!fromPop&&history.state&&history.state.hk==='person'){history.back();return}
@@ -869,11 +1009,12 @@ let tt;function toast(m,al,af){const r=$('#toast-root');r.innerHTML='<div class=
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.tab){if(b.dataset.tab!==S.tab||b.closest('.tabs'))S.person=null;S.tab=b.dataset.tab;render();window.scrollTo(0,0);return}
+  if(b.dataset.txpage){openTxPage(b.dataset.txpage);return}
+  if(b.dataset.tab){if(b.dataset.tab!==S.tab||b.closest('.tabs')){S.person=null;S.txpage=null}S.tab=b.dataset.tab;render();window.scrollTo(0,0);return}
   if(b.dataset.view){S.view=b.dataset.view;render();return}
   if(b.dataset.ftype){S.ftype=b.dataset.ftype;render();return}
   if(b.dataset.cside){S.catSide=b.dataset.cside;render();return}
-  if(b.dataset.editTx){const t=S.txs.find(x=>x.id===b.dataset.editTx);if(t&&!S.readonly)txSheet(t);return}
+  if(b.dataset.viewTx){const t=S.txs.find(x=>x.id===b.dataset.viewTx);if(t)txView(t,S.tab!=='home');return}
   if(b.dataset.person){S.person=b.dataset.person;S.tab='dues';render();window.scrollTo(0,0);if(STANDALONE)try{history.pushState({hk:'person'},'')}catch(_){}return}
   if(b.dataset.addKind){const p=people().find(x=>x.key===S.person);entrySheet(null,{kind:b.dataset.addKind,person:p?p.name:''});return}
   if(b.dataset.undo){if(await del('dues',b.dataset.undo))toast('আগের অবস্থায় ফিরিয়ে আনা হয়েছে');return}
@@ -884,17 +1025,19 @@ document.addEventListener('click',async e=>{
     case 'fab-in':txSheet(null,'in');break;
     case 'fab-due':case 'first-due':{const p=S.person&&people().find(x=>x.key===S.person);entrySheet(null,{kind:'due_in',person:p?p.name:''});break}
     case 'p-back':case 'p-back2':backToList();break;
+    case 'tp-back':case 'tp-back2':closeTxPage();break;
+    case 'tp-export':exportTxPage();break;
     case 'p-export':{const p=people().find(x=>x.key===S.person);if(p)exportPerson(p);break}
     case 'p-settle':{const p=people().find(x=>x.key===S.person);if(p)settlePerson(p);break}
     case 'load-sample':loadSample();break;
     case 'clear-sample':clearSample();break;
-    case 'export':exportCSV();break;
+    case 'export':exportExcel();break;
     case 'manage-cats':catSheet('out');break;
   }
 });
 document.addEventListener('input',e=>{if(e.target.id==='pq'){S.pq=e.target.value;const pos=e.target.selectionStart;render();const q=$('#pq');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(_){}}return}
   if(e.target.id==='q'){S.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('#q');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(_){}}}});
-document.addEventListener('click',e=>{if(e.target.closest('button,a'))return;const tr=e.target.closest('tr[data-edit-entry]');if(!tr||S.readonly)return;const en=S.dues.find(x=>x.id===tr.dataset.editEntry);if(en)entrySheet(en)});
+document.addEventListener('click',e=>{if(e.target.closest('button,a'))return;const tr=e.target.closest('tr[data-edit-entry]');if(!tr)return;const en=S.dues.find(x=>x.id===tr.dataset.editEntry);if(en)entryView(en)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#overlay'))closeSheet();if(e.key==='Enter'&&e.target.matches&&e.target.matches('tr[data-edit-entry]'))e.target.click()});
 
 /* ---------- backup (standalone) ---------- */
@@ -945,7 +1088,7 @@ function backupCardHTML(){
     '<div class="acts">'+
       (downloads?'<button class="btn pri" id="c-backup" type="button"'+(n?'':' disabled')+'>পুরো ব্যাকআপ ফাইল নামান</button>':'')+
       (S.readonly?'':'<label class="btn" for="file-restore" style="cursor:pointer">ব্যাকআপ ফাইল থেকে ফিরিয়ে আনুন</label><input type="file" id="file-restore" accept=".json,application/json" hidden>')+
-      (downloads?'<button class="btn" id="export" type="button"'+(n?'':' disabled')+'>Excel-এর জন্য CSV</button>':'')+
+      (downloads?'<button class="btn" id="export" type="button"'+(n?'':' disabled')+'>Excel ফাইল নামান</button>':'')+
     '</div>'+
     '<div class="status" id="c-status">'+(restoring?'ফিরিয়ে আনা হচ্ছে…':'শেষ ব্যাকআপ ফাইল: '+esc(fmtStamp(Date.parse(lsGet(ak('hk-last-file'))||'')||0)))+'</div>'+
     '<div class="status">ফিরিয়ে আনলে এখনকার হিসাবের জায়গায় ফাইলের হিসাব বসবে।</div></section>';
@@ -1171,7 +1314,7 @@ function renderMore(){
      np==='unsupported'?'<p class="status">এই ফোন বা ব্রাউজারে নোটিফিকেশন চালু করা যাচ্ছে না।</p>':
      '<div class="acts"><button class="btn pri" id="notify-on" type="button">নোটিফিকেশন চালু করুন</button></div>')+'</section>';
   h+='<section class="card"><h3>ফোনে ব্যাকআপ ফাইল</h3><p>পুরো হিসাব একটা ফাইলে নামিয়ে রাখুন। পরে এই ফাইল দিয়েই সব ফিরিয়ে আনা যাবে, অন্য ফোনেও।</p>'+
-    '<div class="acts"><button class="btn pri" id="file-backup" type="button">ব্যাকআপ ফাইল নামান</button><label class="btn" for="file-restore" style="cursor:pointer">ফাইল থেকে ফিরিয়ে আনুন</label><input type="file" id="file-restore" accept=".json,application/json" hidden><button class="btn" id="export" type="button">Excel-এর জন্য CSV</button></div>'+
+    '<div class="acts"><button class="btn pri" id="file-backup" type="button">ব্যাকআপ ফাইল নামান</button><label class="btn" for="file-restore" style="cursor:pointer">ফাইল থেকে ফিরিয়ে আনুন</label><input type="file" id="file-restore" accept=".json,application/json" hidden><button class="btn" id="export" type="button">Excel ফাইল নামান</button></div>'+
     '<div class="status">শেষ ফাইল ব্যাকআপ: '+esc(fmtStamp(Date.parse(lsGet(ak('hk-last-file'))||'')||0))+'</div></section>';
   h+='<section class="card about"><img src="icons/icon-192.png" alt=""><div><div class="t">আমার হিসাব খাতা</div><div class="v">ভার্সন ১ (Version 1)</div><div class="v">Created by <b style="color:var(--ink);letter-spacing:.06em">NAIEM</b></div></div></section>';
   return h+'</div>';
