@@ -1134,6 +1134,11 @@ if(STANDALONE&&'serviceWorker' in navigator){
   window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{}));
   let hadCtl=!!navigator.serviceWorker.controller,reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl&&!reloaded&&!$('#overlay')){reloaded=true;location.reload()}hadCtl=true});
+  /* a newer version was downloaded in the background: reload once, but never while the person is typing or a form is open */
+  let pendingUpd=false;
+  const safeReload=()=>{if(reloaded||busy||$('#overlay')||S.mode==='login'||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))return false;reloaded=true;location.reload();return true};
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='hk-updated'){pendingUpd=true;if(document.visibilityState==='visible')safeReload()}});
+  document.addEventListener('visibilitychange',()=>{if(pendingUpd&&document.visibilityState==='visible')safeReload()});
 }
 /* auto backup: while signed in to Google, every change goes to Drive a few seconds later */
 let autoT=null;

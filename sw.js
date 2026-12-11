@@ -1,5 +1,5 @@
-// আমার হিসাব খাতা — অফলাইন সাপোর্ট (Version 1, cache v3)
-const CACHE = 'hisab-khata-v3';
+// আমার হিসাব খাতা — অফলাইন সাপোর্ট (Version 1, cache v4)
+const CACHE = 'hisab-khata-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './config.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/favicon-32.png'];
 
@@ -21,11 +21,30 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== location.origin) return; // Google লগইন/Drive সরাসরি নেটওয়ার্কে
-  // নিজের ফাইল: আগে নেটওয়ার্ক (ব্রাউজারের ১০ মিনিটের পুরনো কপি এড়িয়ে), না পেলে ক্যাশ
-  e.respondWith(fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' }).then(res => {
-    const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res;
-  }).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html'))));
+  // নিজের ফাইল: ফোনে রাখা কপি সাথে সাথে দেখাও (কালো পর্দা নয়), পেছনে নতুন ভার্সন খোঁজো।
+  // নতুন কিছু পেলে পেজকে জানাও, পেজ সুবিধামতো একবার রিফ্রেশ করবে।
+  e.respondWith(caches.open(CACHE).then(async c => {
+    const hit = await c.match(req, { ignoreSearch: true });
+    const net = fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' }).then(async res => {
+      if (!res.ok) return res;
+      const textual = /\.(html|js|json|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/');
+      if (hit && textual) {
+        const [a, b] = await Promise.all([hit.clone().text(), res.clone().text()]);
+        await c.put(req, res.clone());
+        if (a !== b) notifyUpdated();
+      } else await c.put(req, res.clone());
+      return res;
+    });
+    if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
+    // প্রথমবার (ফোনে কপি নেই): নেটওয়ার্ক, না পেলে মূল পাতা
+    return net.catch(() => c.match('./index.html'));
+  }));
 });
+let notifyT = null;
+function notifyUpdated() {
+  clearTimeout(notifyT);
+  notifyT = setTimeout(() => self.clients.matchAll({ type: 'window' }).then(ws => ws.forEach(w => w.postMessage({ type: 'hk-updated' }))), 800);
+}
 
 // প্রতিদিনের রিমাইন্ডার (ফোন যখন নিজে থেকে চালায়)
 self.addEventListener('periodicsync', e => {
