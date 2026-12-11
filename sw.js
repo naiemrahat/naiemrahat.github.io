@@ -1,5 +1,5 @@
 // আমার হিসাব খাতা — অফলাইন সাপোর্ট (Version 1, cache v5)
-const CACHE = 'hisab-khata-v5';
+const CACHE = 'hisab-khata-e556cee931';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './config.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/favicon-32.png'];
 

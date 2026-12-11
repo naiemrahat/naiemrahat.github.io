@@ -356,6 +356,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:.9rem;margin-top:10p
 (function(){
 "use strict";
 const STANDALONE=true; /* build.py sets this to true for the phone app */
+const BUILD='12-12-2026 05:56'; /* build.py writes the build date and time here */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=new Intl.NumberFormat('bn-BD',{maximumFractionDigits:2});
@@ -486,7 +487,7 @@ function render(){
   if(S.tab==='dues')h+=renderDues();
   else if(S.tab==='more')h+=renderMore();
   else h+=renderPeriodBar()+(S.tab==='home'?renderHome():renderList());
-  h+='<footer class="foot">Created by <b>NAIEM</b> · Version 1</footer>';
+  h+='<footer class="foot">Created by <b>NAIEM</b> · Version 1'+(STANDALONE?' · আপডেট '+BUILD:'')+'</footer>';
   app.innerHTML=h;
   if(S.tab==='more'&&getClientId())loadGsi().catch(()=>{});
 }
@@ -1134,7 +1135,7 @@ function loginHTML(){
   h+='<div class="status" id="drive-status"></div>';
   if(!accList().some(a=>a.local))h+='<div class="or"><span>অথবা</span></div><button class="btn gbtn" id="g-skip" type="button">Gmail ছাড়া ব্যবহার করুন</button><p class="status" style="margin:0">হিসাব শুধু এই ফোনে থাকবে। পরে চাইলে Gmail যুক্ত করা যাবে।</p>';
   if(n&&ACC)h+='<button class="btn" id="login-cancel" type="button">'+(ACC.local?'বাতিল, ফিরে যান':'বাতিল, '+esc(accName(ACC))+' খাতায় ফিরুন')+'</button>';
-  return h+'</section><footer class="foot">Created by <b>NAIEM</b> · Version 1</footer>';
+  return h+'</section><footer class="foot">Created by <b>NAIEM</b> · Version 1'+(STANDALONE?' · আপডেট '+BUILD:'')+'</footer>';
 }
 async function googleLogin(){
   if(!getClientId()){setStatus('Gmail দিয়ে ঢোকার ব্যবস্থা এখনো চালু করা হয়নি, খুব শিগগিরই হবে। আপাতত নিচের “Gmail ছাড়া ব্যবহার করুন” চাপুন। পরে Gmail যুক্ত করলে সব হিসাব সেখানে চলে যাবে।');return}
