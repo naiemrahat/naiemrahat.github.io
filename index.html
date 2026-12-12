@@ -356,7 +356,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:.9rem;margin-top:10p
 (function(){
 "use strict";
 const STANDALONE=true; /* build.py sets this to true for the phone app */
-const BUILD='12-12-2026 05:56'; /* build.py writes the build date and time here */
+const BUILD='12-12-2026 09:48'; /* build.py writes the build date and time here */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=new Intl.NumberFormat('bn-BD',{maximumFractionDigits:2});
@@ -379,14 +379,15 @@ const CATS={
 
 function getCats(ty){return (S.cats&&Array.isArray(S.cats[ty]))?S.cats[ty]:CATS[ty]}
 function cloneCats(){return {in:getCats('in').slice(),out:getCats('out').slice()}}
-async function saveCats(c){S.cats=c;if(backend){try{await backend.book.set({cats:c})}catch(e){writeErr(e)}}else{localSave();render()}}
+async function saveCats(c){S.cats=c;S.catsAt=Date.now();if(backend){try{await backend.book.set({cats:c})}catch(e){writeErr(e)}}else{localSave();render()}}
 const S={cats:null,tab:'home',view:'month',anchor:new Date(),txs:[],dues:[],ftype:'all',q:'',catSide:'out',mode:'loading',note:'',readonly:false,loaded:false};
 let backend=null, downloads=null;
 
 /* ---------- storage ---------- */
 const LKEY='hisab-khata-v1';
-function localLoad(){S.txs=[];S.dues=[];S.cats=null;try{const o=JSON.parse(localStorage.getItem(ak(LKEY))||'null');if(o){S.txs=o.txs||[];S.dues=o.dues||[];S.cats=o.cats||null}}catch(e){}}
-function localSave(){try{localStorage.setItem(ak(LKEY),JSON.stringify({txs:S.txs,dues:S.dues,cats:S.cats}))}catch(e){}syncReminders();markDirty()}
+function localLoad(){S.txs=[];S.dues=[];S.cats=null;S.gone={};S.catsAt=0;try{const o=JSON.parse(localStorage.getItem(ak(LKEY))||'null');if(o){S.txs=o.txs||[];S.dues=o.dues||[];S.cats=o.cats||null;S.gone=o.gone||{};S.catsAt=o.catsAt||0}}catch(e){}}
+function localWrite(){try{localStorage.setItem(ak(LKEY),JSON.stringify({txs:S.txs,dues:S.dues,cats:S.cats,gone:S.gone||{},catsAt:S.catsAt||0}))}catch(e){}}
+function localSave(){localWrite();syncReminders();markDirty()}
 function upsert(arr,o){const i=arr.findIndex(x=>x.id===o.id);if(i>=0)arr[i]=o;else arr.push(o)}
 function writeErr(e){
   const c=e&&e.code;
@@ -397,12 +398,12 @@ function writeErr(e){
 }
 async function put(kind,o){
   if(backend){try{await backend[kind].doc(o.id).set(o)}catch(e){writeErr(e);return false}}
-  else{upsert(kind==='tx'?S.txs:S.dues,o);localSave();render()}
+  else{o=Object.assign({},o,{updatedAt:Date.now()});upsert(kind==='tx'?S.txs:S.dues,o);localSave();render()}
   return true;
 }
 async function del(kind,id){
   if(backend){try{await backend[kind].doc(id).delete()}catch(e){writeErr(e);return false}}
-  else{if(kind==='tx')S.txs=S.txs.filter(x=>x.id!==id);else S.dues=S.dues.filter(x=>x.id!==id);localSave();render()}
+  else{if(kind==='tx')S.txs=S.txs.filter(x=>x.id!==id);else S.dues=S.dues.filter(x=>x.id!==id);(S.gone=S.gone||{})[id]=Date.now();localSave();render()}
   return true;
 }
 
@@ -482,7 +483,7 @@ function render(){
   const hasSample=S.txs.some(t=>t.sample)||S.dues.some(d=>d.sample);
   if(hasSample)h+='<div class="note"><span>এখানে কিছু <b>নমুনা এন্ট্রি</b> আছে, যাতে অ্যাপটি কেমন কাজ করে দেখতে পারেন। নিজের হিসাব শুরুর আগে মুছে ফেলুন।</span><button class="btn sm" id="clear-sample" type="button">নমুনা মুছুন</button></div>';
   if(S.tab==='home'){const t=today(),rs=allReminders().filter(x=>x.e.dueDate<=t);if(rs.length)h+='<div class="note"><span><b>আজকের পাওনা-দেনা:</b> '+esc(remText(rs[0].p,rs[0].e))+(rs[0].e.dueDate<t?' (তারিখ পেরিয়েছে)':'')+(rs.length>1?' এবং আরও '+bn(rs.length-1)+'টি':'')+'</span><button class="btn sm" data-tab="dues" type="button">দেখুন</button></div>'}
-  if(S.tab!=='more'&&!S.conflict&&getClientId()&&!(ACC&&ACC.local)&&lsGet(ak('hk-dirty'))==='1'&&!hasSample&&Date.now()-(Date.parse(lsGet(ak('hk-last-drive'))||'')||0)>864e5)h+='<div class="note"><span>শেষ Google Drive ব্যাকআপের পর নতুন হিসাব যোগ হয়েছে।</span><button class="btn sm pri" id="drive-backup" type="button">এক চাপে ব্যাকআপ</button></div>';
+  if(!S.conflict&&needSyncTap())h+='<div class="note"><span>'+(lsGet(ak('hk-dirty'))==='1'?'এই ফোনের নতুন হিসাব এখনো Drive-এ যায়নি। অন্য ফোন বা ওয়েবের সাথে মেলাতে':'অন্য ফোন বা ওয়েবে লেখা সর্বশেষ হিসাব আনতে')+' এক চাপ দিন।</span><button class="btn sm pri" id="sync-now" type="button">এক চাপে মিলিয়ে নিন</button></div>';
   else if(S.tab!=='more'&&(S.txs.length||S.dues.length)&&!hasSample&&(!getClientId()||(ACC&&ACC.local))){const lb=lastBackup();if(!lb||Date.now()-lb>7*864e5)h+='<div class="note"><span>'+(lb?'শেষ ব্যাকআপ নেওয়া হয়েছে '+bn(Math.floor((Date.now()-lb)/864e5))+' দিন আগে।':'এখনো কোনো ব্যাকআপ নেওয়া হয়নি।')+' '+(STANDALONE?'ফোন হারালে বা অ্যাপ মুছে গেলে হিসাব যাতে না হারায়, ব্যাকআপ নিয়ে রাখুন।':'হিসাব যাতে না হারায়, একটা ব্যাকআপ ফাইল নামিয়ে রাখুন।')+'</span><button class="btn sm" data-tab="'+(STANDALONE?'more':'list')+'" type="button">ব্যাকআপ নিন</button></div>'}
   if(S.tab==='dues')h+=renderDues();
   else if(S.tab==='more')h+=renderMore();
@@ -1053,12 +1054,12 @@ function saveFile(name,data){
   a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(u),4000);
 }
-function backupData(){return {app:'hisab-khata',version:1,exportedAt:new Date().toISOString(),txs:S.txs,dues:S.dues,cats:S.cats}}
+function backupData(){return {app:'hisab-khata',version:1,exportedAt:new Date().toISOString(),txs:S.txs,dues:S.dues,cats:S.cats,catsAt:S.catsAt||0,deleted:S.gone||{}}}
 function applyBackup(j){
   if(!j||!Array.isArray(j.txs)){toast('এটা এই অ্যাপের ব্যাকআপ ফাইল নয়।');return false}
   const txs=j.txs.filter(t=>t&&t.id),dues=Array.isArray(j.dues)?j.dues.filter(d=>d&&d.id):[],cats=j.cats||null;
   const done=()=>toast('হিসাব ফিরিয়ে আনা হয়েছে: '+bn(txs.length)+'টি লেনদেন, '+bn(dues.length)+'টি পাওনা-দেনা');
-  if(!backend){S.txs=txs;S.dues=dues;S.cats=cats;localSave();render();done();return true}
+  if(!backend){S.txs=txs;S.dues=dues;S.cats=cats;S.catsAt=j.catsAt||Date.now();S.gone=j.deleted||{};localSave();render();done();return true}
   if(S.readonly){toast('এই খাতায় লেখার অনুমতি আপনার নেই।');return false}
   restoreCloud(txs,dues,cats).then(ok=>{if(ok){done();migrateLegacy()}});
   return true;
@@ -1183,7 +1184,7 @@ async function logout(){
     if(!(await driveBackup(true))){toast('Drive-এ ব্যাকআপ হয়নি, তাই লগআউট করা হলো না। ইন্টারনেট দেখে আবার চেষ্টা করুন।');return}
   }
   const gone=ACC.email;
-  [LKEY,'hk-dirty','hk-last-drive','hk-last-file'].forEach(k=>lsSet(k+':'+gone,null));
+  [LKEY,'hk-dirty','hk-last-drive','hk-last-file','hk-last-sync','hk-tok'].forEach(k=>lsSet(k+':'+gone,null));lsSet('hk-tok:'+gone,null);
   const l=accList().filter(x=>x.email!==gone);accSave(l);
   try{if(window.google&&gToken)google.accounts.oauth2.revoke(gToken,()=>{})}catch(e){}
   gToken=null;gChecked=null;
@@ -1216,7 +1217,7 @@ async function getToken(pick){
   await loadGsi();
   return new Promise((res,rej)=>{
     const cfg={client_id:getClientId(),scope:SCOPE_DRIVE+' openid email profile',
-      callback:r=>{if(r.error)return rej(r);if(!google.accounts.oauth2.hasGrantedAllScopes(r,SCOPE_DRIVE))return rej({type:'no_drive'});gToken=r.access_token;gExp=Date.now()+(r.expires_in||3600)*1000;res(gToken)},
+      callback:r=>{if(r.error)return rej(r);if(!google.accounts.oauth2.hasGrantedAllScopes(r,SCOPE_DRIVE))return rej({type:'no_drive'});gToken=r.access_token;gExp=Date.now()+(r.expires_in||3600)*1000;if(ACC&&!pick)saveTok();res(gToken)},
       error_callback:e=>rej(e)};
     if(!pick&&ACC)cfg.hint=ACC.email;
     const tc=google.accounts.oauth2.initTokenClient(cfg);
@@ -1234,6 +1235,64 @@ async function gfetch(url,opt){
   return r;
 }
 const FNAME='hisab-khata-backup.json';
+/* ---------- two-way sync with this Gmail's Drive file (merge, never overwrite) ---------- */
+function saveTok(){if(ACC&&gToken)lsSet('hk-tok:'+ACC.email,JSON.stringify({t:gToken,exp:gExp}))}
+function tokenValid(){
+  if(gToken&&Date.now()<gExp-60000)return true;
+  if(!ACC||ACC.local)return false;
+  try{const o=JSON.parse(lsGet('hk-tok:'+ACC.email)||'null');if(o&&o.t&&Date.now()<o.exp-60000){gToken=o.t;gExp=o.exp;gChecked=o.t;return true}}catch(e){}
+  return false;
+}
+const tsOf=x=>x.updatedAt||x.createdAt||0;
+function syncSig(o){return JSON.stringify([(o.txs||[]).map(x=>x.id+':'+tsOf(x)).sort(),(o.dues||[]).map(x=>x.id+':'+tsOf(x)).sort(),o.catsAt||0,Object.keys(o.deleted||{}).sort()])}
+function mergeRemote(j){
+  const gone=Object.assign({},j.deleted||{});const mine=S.gone||{};for(const k in mine)gone[k]=Math.max(gone[k]||0,mine[k]);
+  const mergeArr=(a,b)=>{const m=new Map();for(const x of a)if(x&&x.id)m.set(x.id,x);for(const x of (b||[])){if(!x||!x.id)continue;const y=m.get(x.id);if(!y||tsOf(x)>tsOf(y))m.set(x.id,x)}return Array.from(m.values()).filter(x=>!(gone[x.id]&&gone[x.id]>=tsOf(x)))};
+  const before=syncSig({txs:S.txs,dues:S.dues,catsAt:S.catsAt,deleted:S.gone});
+  S.txs=mergeArr(S.txs,j.txs);S.dues=mergeArr(S.dues,j.dues);
+  if((j.catsAt||0)>(S.catsAt||0)||(!S.catsAt&&!S.cats&&j.cats)){S.cats=j.cats||null;S.catsAt=j.catsAt||0}
+  const cut=Date.now()-180*864e5;for(const k in gone)if(gone[k]<cut)delete gone[k];
+  S.gone=gone;
+  return before!==syncSig({txs:S.txs,dues:S.dues,catsAt:S.catsAt,deleted:S.gone});
+}
+async function uploadBook(f){
+  const body=JSON.stringify(backupData());let r;
+  if(f)r=await gfetch('https://www.googleapis.com/upload/drive/v3/files/'+f.id+'?uploadType=media&fields=id,modifiedTime',{method:'PATCH',headers:{'Content-Type':'application/json'},body:body});
+  else{
+    const b='hk'+Date.now(),meta={name:FNAME,mimeType:'application/json',description:'আমার হিসাব খাতা — ব্যাকআপ'};
+    const mp='--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+body+'\r\n--'+b+'--';
+    r=await gfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:mp});
+  }
+  return r.json().catch(()=>({}));
+}
+let syncing=false,lastAuto=0;
+/* mode: 'auto' = only with a remembered permission, silent; 'quiet' = may ask Google, no messages; 'user' = may ask Google, tells the result */
+async function syncNow(mode){
+  if(!ACC||ACC.local||!getClientId()||S.mode==='login')return false;
+  if(mode==='auto'&&!tokenValid())return false;
+  if(syncing)return false;
+  syncing=true;busy=true;if(mode==='user')setStatus('Drive-এর সাথে মেলানো হচ্ছে…');
+  const who=ACC.email;let ok=false,changed=false;
+  try{
+    const f=await findFile();let remote=null;
+    if(f){const r=await gfetch('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media');remote=await r.json().catch(()=>null)}
+    if(!ACC||ACC.email!==who)throw new Error('account changed');
+    if(remote&&Array.isArray(remote.txs))changed=mergeRemote(remote);
+    if(changed){localWrite();syncReminders()}
+    let mt=f&&f.modifiedTime;
+    if(!remote||syncSig(remote)!==syncSig(backupData())){const j=await uploadBook(f);mt=j.modifiedTime||new Date().toISOString()}
+    lsSet(ak('hk-last-drive'),mt||new Date().toISOString());lsSet(ak('hk-dirty'),null);lsSet(ak('hk-last-sync'),new Date().toISOString());S.conflict=false;ok=true;
+    if(mode==='user')toast(changed?'অন্য ফোন বা ওয়েবের হিসাব মিলিয়ে আনা হয়েছে':'সব হিসাব মিলে আছে, Drive-এ সর্বশেষ কপি আছে');
+    else if(changed&&mode==='auto')toast('অন্য জায়গার নতুন হিসাব মিলিয়ে আনা হয়েছে');
+  }catch(e){if(mode!=='auto')driveErr(e)}
+  syncing=false;busy=false;lastAuto=Date.now();render();return ok;
+}
+function needSyncTap(){
+  if(!STANDALONE||!ACC||ACC.local||!getClientId()||S.mode==='login'||tokenValid())return false;
+  const last=Date.parse(lsGet(ak('hk-last-sync'))||lsGet(ak('hk-last-drive'))||'')||0;
+  return lsGet(ak('hk-dirty'))==='1'||Date.now()-last>10*60000;
+}
+
 async function findFile(){
   const q=encodeURIComponent("name='"+FNAME+"' and trashed=false");
   const r=await gfetch('https://www.googleapis.com/drive/v3/files?q='+q+'&spaces=drive&orderBy='+encodeURIComponent('modifiedTime desc')+'&fields='+encodeURIComponent('files(id,modifiedTime)'));
@@ -1250,21 +1309,7 @@ function driveErr(e){
 }
 async function driveBackup(silent){
   if(ACC&&ACC.local){if(!silent){S.mode='login';render()}return false}
-  if(busy)return false;busy=true;if(!silent)setStatus('Drive-এ ব্যাকআপ হচ্ছে…');
-  let ok=false;
-  try{
-    const body=JSON.stringify(backupData()),f=await findFile();let r;
-    if(f)r=await gfetch('https://www.googleapis.com/upload/drive/v3/files/'+f.id+'?uploadType=media&fields=id,modifiedTime',{method:'PATCH',headers:{'Content-Type':'application/json'},body:body});
-    else{
-      const b='hk'+Date.now(),meta={name:FNAME,mimeType:'application/json',description:'আমার হিসাব খাতা — ব্যাকআপ'};
-      const mp='--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+body+'\r\n--'+b+'--';
-      r=await gfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:mp});
-    }
-    const j=await r.json().catch(()=>({}));
-    lsSet(ak('hk-last-drive'),j.modifiedTime||new Date().toISOString());lsSet(ak('hk-dirty'),null);S.conflict=false;ok=true;
-    if(!silent)toast('Google Drive-এ ব্যাকআপ নেওয়া হয়েছে');
-  }catch(e){if(!silent)driveErr(e)}
-  busy=false;render();return ok;
+  return syncNow(silent?'quiet':'user');
 }
 async function pullDrive(f,msg){
   const r=await gfetch('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media');
@@ -1283,14 +1328,9 @@ async function driveRestore(){
 }
 /* after login: bring this Gmail's ledger up to date with its Drive copy */
 async function syncAfterLogin(){
-  const f=await findFile();
-  const local=S.txs.length+S.dues.length,last=Date.parse(lsGet(ak('hk-last-drive'))||'')||0,dirty=lsGet(ak('hk-dirty'))==='1';
-  if(!f){if(local)await driveBackup(true);toast(accName(ACC)+' খাতায় ঢুকেছেন। হিসাব এই Gmail-এর Drive-এ জমা থাকবে।');return}
-  const mt=Date.parse(f.modifiedTime)||0;
-  if(!local||(mt>last&&!dirty)){await pullDrive(f,true);return}
-  if(mt>last&&dirty){S.conflict=true;render();return}
-  if(dirty)await driveBackup(true);
-  toast(accName(ACC)+' খাতায় ঢুকেছেন');
+  saveTok();
+  const had=S.txs.length+S.dues.length,ok=await syncNow('quiet');
+  if(ok)toast(accName(ACC)+' খাতায় ঢুকেছেন'+(S.txs.length+S.dues.length>had?' · Drive থেকে হিসাব মিলিয়ে আনা হয়েছে':'')+'। এখন থেকে হিসাব Drive-এর সাথে মিলে থাকবে।');
 }
 function setStatus(t){const el=document.getElementById('drive-status');if(el)el.textContent=t}
 function renderMore(){
@@ -1303,8 +1343,8 @@ function renderMore(){
     h+='<p>এই খাতা এখনো কোনো Gmail-এর সাথে যুক্ত নয়, হিসাব শুধু এই ফোনে আছে। Gmail দিয়ে ঢুকলে এই পুরো হিসাব সেই Gmail-এর খাতায় চলে যাবে আর Google Drive-এ ব্যাকআপ হবে।</p><div class="acts"><button class="btn pri" id="link-gmail" type="button">Gmail দিয়ে ঢুকুন</button></div>';
   }else{
     h+='<p>'+(ACC?'Gmail: <b>'+esc(ACC.email)+'</b> <button class="linkbtn" data-acct="1" type="button">খাতা / Gmail বদলান</button><br>':'')+'এই Gmail-এর Google Drive-এ <b>'+FNAME+'</b> নামে একটা ফাইলে পুরো হিসাব রাখা হবে। Google-এ সংযুক্ত থাকা অবস্থায় প্রতিটা নতুন এন্ট্রি কয়েক সেকেন্ডের মধ্যে নিজে থেকেই Drive-এ চলে যায়। পরে আবার অ্যাপ খুললে নতুন হিসাব থাকলে ওপরে “এক চাপে ব্যাকআপ” বাটন আসবে।</p>'+
-      '<div class="acts"><button class="btn pri" id="drive-backup" type="button">Drive-এ ব্যাকআপ নিন</button><button class="btn" id="drive-restore" type="button">Drive থেকে ফিরিয়ে আনুন</button></div>'+
-      '<div class="status" id="drive-status">শেষ Drive ব্যাকআপ: '+esc(fmtStamp(Date.parse(lsGet(ak('hk-last-drive'))||'')||0))+'</div>'+
+      '<div class="acts"><button class="btn pri" id="drive-backup" type="button">এখনই মিলিয়ে নিন (সিঙ্ক)</button><button class="btn" id="drive-restore" type="button">শুধু Drive-এর কপি ফিরিয়ে আনুন</button></div>'+
+      '<div class="status" id="drive-status">শেষ মিলানো: '+esc(fmtStamp(Date.parse(lsGet(ak('hk-last-sync'))||lsGet(ak('hk-last-drive'))||'')||0))+(tokenValid()?' · এখন Google-এ সংযুক্ত, নতুন এন্ট্রি নিজে থেকে মিলে যাবে':' · Google-এর অনুমতির মেয়াদ শেষ, মেলাতে ওপরের বোতাম চাপুন')+'</div>'+
       '<div class="status">ফিরিয়ে আনলে এই ফোনের এখনকার হিসাবের জায়গায় Drive-এর হিসাব বসবে। <button class="linkbtn" id="gcid-clear" type="button">Client ID বদলান</button></div>';
   }
   h+='</section>';
@@ -1329,7 +1369,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='gcid-save'){const v=($('#gcid').value||'').trim();if(!/\.apps\.googleusercontent\.com$/.test(v)){toast('Client ID-র শেষে .apps.googleusercontent.com থাকতে হবে।');return}lsSet('hk-gcid',v);toast('Client ID সংরক্ষিত হয়েছে');render()}
   if(b.id==='gcid-clear'){armThen(b,'Client ID বদলান',()=>{lsSet('hk-gcid',null);gToken=null;render()})}
-  if(b.id==='drive-backup')driveBackup();
+  if(b.id==='drive-backup'||b.id==='sync-now')syncNow('user');
   if(b.id==='drive-restore')armThen(b,'Drive থেকে ফিরিয়ে আনুন',driveRestore);
   if(b.id==='file-backup'){saveFile('hisab-khata-backup-'+today()+'.json',new Blob([JSON.stringify(backupData(),null,1)],{type:'application/json'}));lsSet(ak('hk-last-file'),new Date().toISOString());toast('ব্যাকআপ ফাইল নামানো হয়েছে');render()}
 });
@@ -1350,7 +1390,7 @@ if(STANDALONE&&'serviceWorker' in navigator){
 }
 /* auto backup: while signed in to Google, every change goes to Drive a few seconds later */
 let autoT=null;
-function markDirty(){lsSet(ak('hk-dirty'),'1');if(!getClientId()||(ACC&&ACC.local)||!gToken||Date.now()>gExp-60000)return;clearTimeout(autoT);autoT=setTimeout(()=>driveBackup(true).then(()=>{if(S.tab==='more')render()}),4000)}
+function markDirty(){lsSet(ak('hk-dirty'),'1');if(!getClientId()||(ACC&&ACC.local)||!tokenValid())return;clearTimeout(autoT);autoT=setTimeout(()=>syncNow('auto'),3000)}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id==='drive-restore-first')driveRestore()});
 /* reminders -> phone notifications */
 function syncReminders(){try{if(!STANDALONE||!('caches' in window))return;const list=allReminders().map(x=>({date:x.e.dueDate,text:remText(x.p,x.e)}));caches.open('hisab-data').then(c=>c.put('reminders.json',new Response(JSON.stringify(list),{headers:{'Content-Type':'application/json'}}))).catch(()=>{})}catch(e){}}
@@ -1375,7 +1415,8 @@ async function enableNotify(){
   syncReminders();toast('নোটিফিকেশন চালু হয়েছে');render();notifyToday(true);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='notify-on')enableNotify();if(b.id==='notify-test')notifyToday(true)});
-if(STANDALONE){document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')notifyToday(false)});
+if(STANDALONE){document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){notifyToday(false);if(Date.now()-lastAuto>30000)syncNow('auto').then(()=>{if(needSyncTap())render()})}});
+setTimeout(()=>{syncNow('auto').then(()=>render())},1200);
 setTimeout(()=>{syncReminders();notifyToday(false)},1500)}
 
 init();
